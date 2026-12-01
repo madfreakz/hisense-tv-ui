@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hisense 75U6N · Backdrop Selector</title>
+  <title>Hisense 75U6N · 26 Backdrops &amp; Bay Bridge Selector</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -126,8 +126,8 @@
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
     }
 
-    .thumb-card.replace-flag {
-      border-color: rgba(251, 191, 36, 0.55);
+    .thumb-card.pick-flag {
+      border-color: rgba(56, 189, 248, 0.60);
     }
 
     .thumb-img-wrap {
@@ -165,7 +165,7 @@
       right: 9px;
       padding: 3px 9px;
       border-radius: 999px;
-      background: rgba(245, 158, 11, 0.92);
+      background: rgba(56, 189, 248, 0.94);
       color: #090b0f;
       font-size: 10.5px;
       font-weight: 700;
@@ -249,8 +249,8 @@
 <body>
   <header>
     <div>
-      <h1>20-Backdrop Approval &amp; More Selection Options</h1>
-      <p class="subtitle">Click any thumbnail to inspect full-bleed 16:9. Reply with slot IDs you want to swap (for example: "replace sf-07 with sf-opt-01, replace sf-08 with sf-opt-10, swap ski-09 for ski-opt-16").</p>
+      <h1>26 Active Backdrops &amp; Bay Bridge Selector</h1>
+      <p class="subtitle">Updated with Dolores Park Palms (sf-07), Sutro Baths Twilight (sf-08), and all 16 snow/skiing scenes (ski-01..16). Pick which Bay Bridge shot you want for sf-02.</p>
     </div>
     <a class="back-link" href="index.html">Back to Living-Room TV Preview</a>
   </header>
@@ -258,34 +258,26 @@
   <main>
     <section>
       <div class="section-head">
-        <h2 class="section-title">1. Current San Francisco Pool (10)</h2>
-        <span class="section-meta">sf-07 and sf-08 flagged for replacement</span>
+        <h2 class="section-title">1. Bay Bridge Options for sf-02 (7 East-Facing Views)</h2>
+        <span class="section-meta">Photographed from San Francisco / Bay looking east toward Oakland &amp; East Bay</span>
+      </div>
+      <div id="bbGrid" class="grid"></div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2 class="section-title">2. Active San Francisco Pool (10 Backdrops)</h2>
+        <span class="section-meta">Year-round rotation (Non-Winter uses these 10)</span>
       </div>
       <div id="sfCurrentGrid" class="grid"></div>
     </section>
 
     <section>
       <div class="section-head">
-        <h2 class="section-title">2. San Francisco Replacement Options (7)</h2>
-        <span class="section-meta">Diverse non-Golden Gate Bridge spots across SF (pick 2 or more)</span>
-      </div>
-      <div id="sfOptGrid" class="grid"></div>
-    </section>
-
-    <section>
-      <div class="section-head">
-        <h2 class="section-title">3. Current Ski Pool (10 across 9 Resorts)</h2>
-        <span class="section-meta">Winter only (Nov 1 to Apr 30)</span>
+        <h2 class="section-title">3. Active Ski Pool (16 Backdrops Across 9 Resorts)</h2>
+        <span class="section-meta">Added automatically during Winter (Nov 1 to Apr 30) for 26 total</span>
       </div>
       <div id="skiCurrentGrid" class="grid"></div>
-    </section>
-
-    <section>
-      <div class="section-head">
-        <h2 class="section-title">4. More Skiing &amp; Snow Action Options (18 across 9 Resorts)</h2>
-        <span class="section-meta">More powder, runs, and skiers instead of sky or village shots</span>
-      </div>
-      <div id="skiOptGrid" class="grid"></div>
     </section>
   </main>
 
@@ -301,61 +293,46 @@
 
   <script>
     (function () {
+      const BB_OPTIONS = [
+        { slot: 'bb-opt-01', title: 'Western Span Bay Lights (Embarcadero)', sub: 'From SF pilings looking east toward Oakland', src: '../assets/candidates/bay-bridge/bb-opt-01.jpg' },
+        { slot: 'bb-opt-02', title: 'Western Span Dusk (Toward Oakland)', sub: 'Warm sunset clouds & Port of Oakland lights', src: '../assets/candidates/bay-bridge/bb-opt-02.jpg' },
+        { slot: 'bb-opt-05', title: 'Bay Bridge Moonrise Sunset', sub: 'Full moon & Port of Oakland cranes', src: '../assets/candidates/bay-bridge/bb-opt-05.jpg' },
+        { slot: 'bb-opt-06', title: 'Eastern Span Crisp Reflections', sub: 'Night white cables & Oakland port glow', src: '../assets/candidates/bay-bridge/bb-opt-06.jpg' },
+        { slot: 'bb-opt-07', title: 'Eastern Span Coastal Mist', sub: 'Blue/orange mist above Oakland port', src: '../assets/candidates/bay-bridge/bb-opt-07.jpg' },
+        { slot: 'bb-opt-08', title: 'Golden Lights Western Span (SF)', sub: 'Warm golden tower lights toward East Bay', src: '../assets/candidates/bay-bridge/bb-opt-08.jpg' },
+        { slot: 'bb-opt-10', title: 'Coit Tower & Bay Bridge Eastward', sub: 'From Russian Hill over North Beach toward East Bay', src: '../assets/candidates/bay-bridge/bb-opt-10.jpg' }
+      ];
+
       const SF_CURRENT = [
         { slot: 'sf-01', title: 'Golden Gate Twilight', sub: 'Sole Golden Gate Bridge backdrop', src: '../assets/backdrops/sf/sf-01.jpg' },
-        { slot: 'sf-02', title: 'Bay Bridge Blue Hour', sub: 'East Bay span and downtown skyline', src: '../assets/backdrops/sf/sf-02.jpg' },
+        { slot: 'sf-02', pick: true, title: 'Bay Bridge Blue Hour (Current)', sub: 'Pick a bb-opt above if you want to swap', src: '../assets/backdrops/sf/sf-02.jpg' },
         { slot: 'sf-03', title: 'Palace of Fine Arts', sub: 'Night lagoon reflection', src: '../assets/backdrops/sf/sf-03.jpg' },
         { slot: 'sf-04', title: 'Powell & Mason Cable Car', sub: 'Classic California St crossing', src: '../assets/backdrops/sf/sf-04.jpg' },
         { slot: 'sf-05', title: 'Twin Peaks Panorama', sub: 'Clear afternoon city overlook', src: '../assets/backdrops/sf/sf-05.jpg' },
         { slot: 'sf-06', title: 'Ferry Building Dusk', sub: 'Embarcadero clock tower at sunset', src: '../assets/backdrops/sf/sf-06.jpg' },
-        { slot: 'sf-07', replace: true, title: 'Pier 14 Night', sub: 'Flagged for replacement', src: '../assets/backdrops/sf/sf-07.jpg' },
-        { slot: 'sf-08', replace: true, title: 'Telegraph Hill Twilight', sub: 'Flagged for replacement', src: '../assets/backdrops/sf/sf-08.jpg' },
+        { slot: 'sf-07', title: 'Dolores Park Palms & Skyline', sub: 'Replaced Pier 14 Night', src: '../assets/backdrops/sf/sf-07.jpg' },
+        { slot: 'sf-08', title: 'Sutro Baths Pacific Twilight', sub: 'Replaced Telegraph Hill', src: '../assets/backdrops/sf/sf-08.jpg' },
         { slot: 'sf-09', title: 'Financial District Sunset', sub: 'Warm Market Street canyon glow', src: '../assets/backdrops/sf/sf-09.jpg' },
         { slot: 'sf-10', title: 'Alamo Square Painted Ladies', sub: 'Victorians and skyline backdrop', src: '../assets/backdrops/sf/sf-10.jpg' }
       ];
 
-      const SF_CANDIDATES = [
-        { slot: 'sf-opt-01', title: 'Sutro Baths Pacific Twilight', sub: 'Calm long-exposure ocean sunset', src: '../assets/candidates/sf/sf-opt-01.jpg' },
-        { slot: 'sf-opt-03', title: 'Sutro Baths Golden Surf', sub: 'Warm crashing Pacific waves', src: '../assets/candidates/sf/sf-opt-03.jpg' },
-        { slot: 'sf-opt-04', title: 'Dolores Park Palms & Skyline', sub: 'Classic sunny lawn and downtown view', src: '../assets/candidates/sf/sf-opt-04.jpg' },
-        { slot: 'sf-opt-05', title: 'Dolores Park Crisp Skyline', sub: 'Tight cityscape over Mission palms', src: '../assets/candidates/sf/sf-opt-05.jpg' },
-        { slot: 'sf-opt-06', title: 'Japanese Tea Garden', sub: 'Golden Gate Park pagoda & autumn foliage', src: '../assets/candidates/sf/sf-opt-06.jpg' },
-        { slot: 'sf-opt-08', title: 'California St Canyon & Bay Bridge', sub: 'Cable car rolling toward the Bay', src: '../assets/candidates/sf/sf-opt-08.jpg' },
-        { slot: 'sf-opt-10', title: 'Sutro Tower Sunrise Fog', sub: 'Coastal fog blanket at dawn', src: '../assets/candidates/sf/sf-opt-10.jpg' }
-      ];
-
       const SKI_CURRENT = [
-        { slot: 'ski-01', title: 'Palisades Tahoe', sub: 'Shirley Lake Express winter storm', src: '../assets/backdrops/ski/ski-01.jpg' },
-        { slot: 'ski-02', title: 'Palisades Tahoe', sub: 'Olympic Valley high peak', src: '../assets/backdrops/ski/ski-02.jpg' },
-        { slot: 'ski-03', title: 'Alpine Meadows', sub: 'Summit Chair snowy ridge', src: '../assets/backdrops/ski/ski-03.jpg' },
-        { slot: 'ski-04', title: 'Banff Sunshine Village', sub: 'Standish Mountain bluebird morning', src: '../assets/backdrops/ski/ski-04.jpg' },
-        { slot: 'ski-05', title: 'Lake Louise', sub: 'Fresh powder and Canadian Rockies', src: '../assets/backdrops/ski/ski-05.jpg' },
-        { slot: 'ski-06', title: 'Mammoth Mountain', sub: 'Eastern Sierra high ridge view', src: '../assets/backdrops/ski/ski-06.jpg' },
-        { slot: 'ski-07', title: 'Breckenridge', sub: 'Tenmile Range alpine runs', src: '../assets/backdrops/ski/ski-07.jpg' },
-        { slot: 'ski-08', title: 'Vail', sub: 'Chairlift over the Gore Range', src: '../assets/backdrops/ski/ski-08.jpg' },
-        { slot: 'ski-09', title: 'Telluride', sub: 'Mountain Village and San Juan peaks', src: '../assets/backdrops/ski/ski-09.jpg' },
-        { slot: 'ski-10', title: 'Mt Buller (Australia)', sub: 'Victorian Alps snowy village square', src: '../assets/backdrops/ski/ski-10.jpg' }
-      ];
-
-      const SKI_CANDIDATES = [
-        { slot: 'ski-opt-01', title: 'Palisades Tahoe', sub: 'Tree-lined chairlift in fresh snow', src: '../assets/candidates/ski/ski-opt-01.jpg' },
-        { slot: 'ski-opt-02', title: 'Palisades Tahoe', sub: 'Washeshu Peak wide alpine bowl & Tahoe', src: '../assets/candidates/ski/ski-opt-02.jpg' },
-        { slot: 'ski-opt-03', title: 'Alpine Meadows', sub: 'Deep powder carve through snowy pines', src: '../assets/candidates/ski/ski-opt-03.jpg' },
-        { slot: 'ski-opt-05', title: 'Alpine Meadows', sub: 'Chute That Seldom Slides steep bowl', src: '../assets/candidates/ski/ski-opt-05.jpg' },
-        { slot: 'ski-opt-06', title: 'Banff Sunshine Village', sub: 'Goat\'s Eye steep chutes & glades', src: '../assets/candidates/ski/ski-opt-06.jpg' },
-        { slot: 'ski-opt-07', title: 'Banff Sunshine Village', sub: 'Wide empty powder runs & Rockies', src: '../assets/candidates/ski/ski-opt-07.jpg' },
-        { slot: 'ski-opt-08', title: 'Banff Sunshine Village', sub: 'Continental Divide sunlit upper bowl', src: '../assets/candidates/ski/ski-opt-08.jpg' },
-        { slot: 'ski-opt-09', title: 'Banff Sunshine Village', sub: 'Skiing down toward valley lifts', src: '../assets/candidates/ski/ski-opt-09.jpg' },
-        { slot: 'ski-opt-10', title: 'Lake Louise', sub: 'Wide sunlit bowl overlooking Banff valley', src: '../assets/candidates/ski/ski-opt-10.jpg' },
-        { slot: 'ski-opt-11', title: 'Lake Louise', sub: 'Double-black ridge & fresh snow tracks', src: '../assets/candidates/ski/ski-opt-11.jpg' },
-        { slot: 'ski-opt-12', title: 'Mammoth Mountain', sub: 'Skiers & boarders unloading at top', src: '../assets/candidates/ski/ski-opt-12.jpg' },
-        { slot: 'ski-opt-13', title: 'Mammoth Mountain', sub: 'Eagle Express sunlit corduroy run', src: '../assets/candidates/ski/ski-opt-13.jpg' },
-        { slot: 'ski-opt-14', title: 'Breckenridge', sub: 'Peak 6 Kensho SuperChair & high bowl', src: '../assets/candidates/ski/ski-opt-14.jpg' },
-        { slot: 'ski-opt-15', title: 'Breckenridge', sub: 'Steep cut snow runs through pine forest', src: '../assets/candidates/ski/ski-opt-15.jpg' },
-        { slot: 'ski-opt-16', title: 'Vail', sub: 'Skier charging storm powder through trees', src: '../assets/candidates/ski/ski-opt-16.jpg' },
-        { slot: 'ski-opt-17', title: 'Telluride', sub: 'Storm clouds over rugged snowy peak', src: '../assets/candidates/ski/ski-opt-17.jpg' },
-        { slot: 'ski-opt-18', title: 'Telluride', sub: 'Tree-lined ski trails facing Wilson Peak', src: '../assets/candidates/ski/ski-opt-18.jpg' },
-        { slot: 'ski-opt-19', title: 'Mt Buller (Australia)', sub: 'Bourke Street main snow run & lift', src: '../assets/candidates/ski/ski-opt-19.jpg' }
+        { slot: 'ski-01', title: 'Palisades Tahoe', sub: 'Tree-lined chairlift in fresh snow', src: '../assets/backdrops/ski/ski-01.jpg' },
+        { slot: 'ski-02', title: 'Palisades Tahoe', sub: 'Washeshu Peak alpine bowl & Lake Tahoe', src: '../assets/backdrops/ski/ski-02.jpg' },
+        { slot: 'ski-03', title: 'Alpine Meadows', sub: 'Deep powder carve through snowy pines', src: '../assets/backdrops/ski/ski-03.jpg' },
+        { slot: 'ski-04', title: 'Alpine Meadows', sub: 'Chute That Seldom Slides steep bowl', src: '../assets/backdrops/ski/ski-04.jpg' },
+        { slot: 'ski-05', title: 'Banff Sunshine Village', sub: 'Goat\'s Eye steep chutes & glades', src: '../assets/backdrops/ski/ski-05.jpg' },
+        { slot: 'ski-06', title: 'Banff Sunshine Village', sub: 'Wide empty powder runs & Rockies', src: '../assets/backdrops/ski/ski-06.jpg' },
+        { slot: 'ski-07', title: 'Banff Sunshine Village', sub: 'Continental Divide sunlit upper bowl', src: '../assets/backdrops/ski/ski-07.jpg' },
+        { slot: 'ski-08', title: 'Banff Sunshine Village', sub: 'Skiing down toward valley lifts', src: '../assets/backdrops/ski/ski-08.jpg' },
+        { slot: 'ski-09', title: 'Lake Louise', sub: 'Wide sunlit bowl overlooking Banff valley', src: '../assets/backdrops/ski/ski-09.jpg' },
+        { slot: 'ski-10', title: 'Lake Louise', sub: 'Double-black ridge & fresh snow tracks', src: '../assets/backdrops/ski/ski-10.jpg' },
+        { slot: 'ski-11', title: 'Mammoth Mountain', sub: 'Skiers & boarders unloading at top', src: '../assets/backdrops/ski/ski-11.jpg' },
+        { slot: 'ski-12', title: 'Mammoth Mountain', sub: 'Eagle Express sunlit corduroy run', src: '../assets/backdrops/ski/ski-12.jpg' },
+        { slot: 'ski-13', title: 'Breckenridge', sub: 'Steep cut snow runs through pine forest', src: '../assets/backdrops/ski/ski-13.jpg' },
+        { slot: 'ski-14', title: 'Vail', sub: 'Skier charging storm powder through trees', src: '../assets/backdrops/ski/ski-14.jpg' },
+        { slot: 'ski-15', title: 'Telluride', sub: 'Storm clouds over rugged snowy peak', src: '../assets/backdrops/ski/ski-15.jpg' },
+        { slot: 'ski-16', title: 'Mt Buller (Australia)', sub: 'Bourke Street main snow run & lift', src: '../assets/backdrops/ski/ski-16.jpg' }
       ];
 
       const lightbox = document.getElementById('lightbox');
@@ -378,12 +355,12 @@
         const container = document.getElementById(elId);
         list.forEach(item => {
           const card = document.createElement('div');
-          card.className = 'thumb-card' + (item.replace ? ' replace-flag' : '');
+          card.className = 'thumb-card' + (item.pick ? ' pick-flag' : '');
           card.innerHTML =
             '<div class="thumb-img-wrap">' +
               '<img src="' + item.src + '" alt="' + item.title + '" loading="lazy" />' +
               '<span class="slot-pill">' + item.slot + '</span>' +
-              (item.replace ? '<span class="status-pill">Replace</span>' : '') +
+              (item.pick ? '<span class="status-pill">Swap?</span>' : '') +
             '</div>' +
             '<div class="thumb-caption">' +
               '<div class="thumb-name">' + item.title + '</div>' +
@@ -394,10 +371,9 @@
         });
       }
 
+      renderGrid('bbGrid', BB_OPTIONS);
       renderGrid('sfCurrentGrid', SF_CURRENT);
-      renderGrid('sfOptGrid', SF_CANDIDATES);
       renderGrid('skiCurrentGrid', SKI_CURRENT);
-      renderGrid('skiOptGrid', SKI_CANDIDATES);
 
       lightboxClose.addEventListener('click', closeLightbox);
       lightbox.addEventListener('click', (e) => {

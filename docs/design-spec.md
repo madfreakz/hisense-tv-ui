@@ -92,14 +92,14 @@ Interactive reference mockup: `mockup/index.html`
   - Palisades Tahoe Summit (`39.1969, -120.2356`, `elevation=2500`): `temperature_unit=celsius&precipitation_unit=inch&past_days=2&forecast_days=7`
 - **Expandable Modal:** Pressing `Center/OK` on the Palisades card opens a centered `310dp`-wide frosted dialog titled `Palisades Tahoe · 5-Day Snow` showing total 5-day inches badge and 5 daily rows (day name, snow/sun icon, horizontal snow bar, inch total). Strictly excludes wind speed and freezing level.
 
-### 4.4 Automatic Seasonal Preloaded Backdrops (20 Assets)
+### 4.4 Automatic Seasonal Preloaded Backdrops (26 Assets)
 - **Preloaded Catalog (`assets/backdrops/`):**
-  - `assets/backdrops/ski/ski-01` .. `ski-10`: 10 winter ski resort scenes across 9 resorts: Palisades Tahoe (Shirley Lake + Olympic Valley Peak), Alpine Meadows, Banff Sunshine Village, Lake Louise, Mammoth Mountain, Breckenridge, Vail, Telluride, and Mt Buller (Victoria, Australia).
-  - `assets/backdrops/sf/sf-01` .. `sf-10`: 10 diverse San Francisco scenes with Golden Gate Twilight (`sf-01`) as the sole Golden Gate Bridge photo, paired with Bay Bridge Blue Hour, Palace of Fine Arts Night, Powell & Mason Cable Car, Twin Peaks Panorama, Ferry Building Dusk, Pier 14 & Embarcadero Night, Telegraph Hill & Transamerica Twilight, Financial District Sunset, and Alamo Square Painted Ladies.
-  - In the mockup: 20 local `1920x1080` JPEGs (`~8.5 MB`).
-  - In the production Android APK: transcoded with `ffmpeg` via `scripts/sync-backdrops.sh` to `1920x1080` WebP (`~3-4 MB` total APK asset footprint) so all 20 load instantaneously offline with zero network dependency.
+  - `assets/backdrops/ski/ski-01` .. `ski-16`: 16 winter snow & skiing scenes across 9 resorts: Palisades Tahoe (x2), Alpine Meadows (x2), Banff Sunshine Village (x4), Lake Louise (x2), Mammoth Mountain (x2), Breckenridge, Vail, Telluride, and Mt Buller (Victoria, Australia).
+  - `assets/backdrops/sf/sf-01` .. `sf-10`: 10 diverse San Francisco scenes with Golden Gate Twilight (`sf-01`) as the sole Golden Gate Bridge photo, paired with Bay Bridge Blue Hour, Palace of Fine Arts Night, Powell & Mason Cable Car, Twin Peaks Panorama, Ferry Building Dusk, Dolores Park Palms & Skyline, Sutro Baths Pacific Twilight, Financial District Sunset, and Alamo Square Painted Ladies.
+  - In the mockup: 26 local `1920x1080` JPEGs.
+  - In the production Android APK: transcoded with `cwebp` / `ffmpeg` via `scripts/sync-backdrops.sh` to `1920x1080` WebP (`~7-8 MB` total APK asset footprint) so all 26 load instantaneously offline with zero network dependency.
 - **Automatic Seasonal Selection:**
-  - **Winter (`Nov 1` through `Apr 30`, months `11, 12, 1, 2, 3, 4`):** Shuffles all **20** backdrops (`10` Ski + `10` San Francisco).
+  - **Winter (`Nov 1` through `Apr 30`, months `11, 12, 1, 2, 3, 4`):** Shuffles all **26** backdrops (`16` Ski + `10` San Francisco).
   - **Non-Winter (`May 1` through `Oct 31`, months `5` through `10`):** Shuffles **10** San Francisco backdrops only.
 - **Rotation Algorithm:** Fisher-Yates shuffle-without-repeat deck persisted across cycles, guarding against back-to-back repeats across deck boundaries (`deck[0] != lastShownId`). Cross-fades automatically every 15 minutes (`30s` in interactive mockup preview) and advances cleanly on TV wake if >15 minutes have elapsed. No manual backdrop control appears anywhere on the TV UI.
 

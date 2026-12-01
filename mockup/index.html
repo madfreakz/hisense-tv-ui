@@ -1442,7 +1442,7 @@
         <button id="btnSnow5" class="preview-btn">5-Day Snow (P)</button>
         <button id="btnAllApps" class="preview-btn">All Apps (A)</button>
         <button id="btnSpotify" class="preview-btn active">Spotify (S)</button>
-        <button id="btnSeason" class="preview-btn active">Season: Winter (20)</button>
+        <button id="btnSeason" class="preview-btn active">Season: Winter (26)</button>
         <button id="btnNextScene" class="preview-btn">Next Auto Scene</button>
       </div>
     </div>
@@ -1664,19 +1664,25 @@
       ];
 
       /* ===========================
-         3. PRELOADED SEASONAL BACKDROP POOL (20 ASSETS)
+         3. PRELOADED SEASONAL BACKDROP POOL (26 ASSETS: 10 SF + 16 SKI)
          =========================== */
       const SKI_BACKDROPS = [
-        { id: 'ski-01', pool: 'ski', label: 'Palisades Tahoe · Shirley Lake Storm', url: '../assets/backdrops/ski/ski-01.jpg' },
-        { id: 'ski-02', pool: 'ski', label: 'Palisades Tahoe · Olympic Valley Peak', url: '../assets/backdrops/ski/ski-02.jpg' },
-        { id: 'ski-03', pool: 'ski', label: 'Alpine Meadows · Summit Ridge', url: '../assets/backdrops/ski/ski-03.jpg' },
-        { id: 'ski-04', pool: 'ski', label: 'Banff Sunshine Village · Standish Mountain', url: '../assets/backdrops/ski/ski-04.jpg' },
-        { id: 'ski-05', pool: 'ski', label: 'Lake Louise · Canadian Rockies', url: '../assets/backdrops/ski/ski-05.jpg' },
-        { id: 'ski-06', pool: 'ski', label: 'Mammoth Mountain · Eastern Sierra', url: '../assets/backdrops/ski/ski-06.jpg' },
-        { id: 'ski-07', pool: 'ski', label: 'Breckenridge · Tenmile Range', url: '../assets/backdrops/ski/ski-07.jpg' },
-        { id: 'ski-08', pool: 'ski', label: 'Vail · Back Bowls & Gore Range', url: '../assets/backdrops/ski/ski-08.jpg' },
-        { id: 'ski-09', pool: 'ski', label: 'Telluride · Mountain Village & San Juans', url: '../assets/backdrops/ski/ski-09.jpg' },
-        { id: 'ski-10', pool: 'ski', label: 'Mt Buller · Victorian Alps, Australia', url: '../assets/backdrops/ski/ski-10.jpg' }
+        { id: 'ski-01', pool: 'ski', label: 'Palisades Tahoe · Tree-Lined Chairlift', url: '../assets/backdrops/ski/ski-01.jpg' },
+        { id: 'ski-02', pool: 'ski', label: 'Palisades Tahoe · Washeshu Peak Bowl', url: '../assets/backdrops/ski/ski-02.jpg' },
+        { id: 'ski-03', pool: 'ski', label: 'Alpine Meadows · Deep Powder Carve', url: '../assets/backdrops/ski/ski-03.jpg' },
+        { id: 'ski-04', pool: 'ski', label: 'Alpine Meadows · Chute That Seldom Slides', url: '../assets/backdrops/ski/ski-04.jpg' },
+        { id: 'ski-05', pool: 'ski', label: 'Banff Sunshine Village · Goat\'s Eye Chutes', url: '../assets/backdrops/ski/ski-05.jpg' },
+        { id: 'ski-06', pool: 'ski', label: 'Banff Sunshine Village · Wide Empty Runs', url: '../assets/backdrops/ski/ski-06.jpg' },
+        { id: 'ski-07', pool: 'ski', label: 'Banff Sunshine Village · Continental Divide Bowl', url: '../assets/backdrops/ski/ski-07.jpg' },
+        { id: 'ski-08', pool: 'ski', label: 'Banff Sunshine Village · Valley Lifts Descent', url: '../assets/backdrops/ski/ski-08.jpg' },
+        { id: 'ski-09', pool: 'ski', label: 'Lake Louise · Sunlit Alpine Bowl', url: '../assets/backdrops/ski/ski-09.jpg' },
+        { id: 'ski-10', pool: 'ski', label: 'Lake Louise · Double-Black Ridge Tracks', url: '../assets/backdrops/ski/ski-10.jpg' },
+        { id: 'ski-11', pool: 'ski', label: 'Mammoth Mountain · Summit Lift Unload', url: '../assets/backdrops/ski/ski-11.jpg' },
+        { id: 'ski-12', pool: 'ski', label: 'Mammoth Mountain · Eagle Express Corduroy', url: '../assets/backdrops/ski/ski-12.jpg' },
+        { id: 'ski-13', pool: 'ski', label: 'Breckenridge · Steep Forest Snow Runs', url: '../assets/backdrops/ski/ski-13.jpg' },
+        { id: 'ski-14', pool: 'ski', label: 'Vail · Storm Powder Through Trees', url: '../assets/backdrops/ski/ski-14.jpg' },
+        { id: 'ski-15', pool: 'ski', label: 'Telluride · Snowy Storm Peak', url: '../assets/backdrops/ski/ski-15.jpg' },
+        { id: 'ski-16', pool: 'ski', label: 'Mt Buller · Bourke Street Snow Run', url: '../assets/backdrops/ski/ski-16.jpg' }
       ];
 
       const SF_BACKDROPS = [
@@ -1686,8 +1692,8 @@
         { id: 'sf-04', pool: 'sf', label: 'San Francisco · Powell & Mason Cable Car', url: '../assets/backdrops/sf/sf-04.jpg' },
         { id: 'sf-05', pool: 'sf', label: 'San Francisco · Twin Peaks Panorama', url: '../assets/backdrops/sf/sf-05.jpg' },
         { id: 'sf-06', pool: 'sf', label: 'San Francisco · Ferry Building Dusk', url: '../assets/backdrops/sf/sf-06.jpg' },
-        { id: 'sf-07', pool: 'sf', label: 'San Francisco · Pier 14 & Embarcadero Night', url: '../assets/backdrops/sf/sf-07.jpg' },
-        { id: 'sf-08', pool: 'sf', label: 'San Francisco · Telegraph Hill & Transamerica Twilight', url: '../assets/backdrops/sf/sf-08.jpg' },
+        { id: 'sf-07', pool: 'sf', label: 'San Francisco · Dolores Park Palms & Skyline', url: '../assets/backdrops/sf/sf-07.jpg' },
+        { id: 'sf-08', pool: 'sf', label: 'San Francisco · Sutro Baths Pacific Twilight', url: '../assets/backdrops/sf/sf-08.jpg' },
         { id: 'sf-09', pool: 'sf', label: 'San Francisco · Financial District Sunset', url: '../assets/backdrops/sf/sf-09.jpg' },
         { id: 'sf-10', pool: 'sf', label: 'San Francisco · Alamo Square Painted Ladies', url: '../assets/backdrops/sf/sf-10.jpg' }
       ];
@@ -1860,13 +1866,13 @@
       function setSeason(season, announce) {
         state.season = season === 'winter' ? 'winter' : 'non-winter';
         const isWinter = state.season === 'winter';
-        btnSeason.textContent = isWinter ? 'Season: Winter (20)' : 'Season: Non-Winter (10 SF)';
+        btnSeason.textContent = isWinter ? 'Season: Winter (26)' : 'Season: Non-Winter (10 SF)';
         btnSeason.classList.toggle('active', isWinter);
         refillBackdropDeck(state.currentBackdrop ? state.currentBackdrop.id : null);
         advanceAutoBackdrop(false);
         resetAutoBackdropTimer();
         if (announce) {
-          showToast(isWinter ? 'Winter Pool: 20 Ski + SF Scenes' : 'Non-Winter Pool: 10 SF Scenes');
+          showToast(isWinter ? 'Winter Pool: 26 Ski + SF Scenes' : 'Non-Winter Pool: 10 SF Scenes');
         }
       }
 

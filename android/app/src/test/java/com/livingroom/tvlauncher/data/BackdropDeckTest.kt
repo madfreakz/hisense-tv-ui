@@ -14,7 +14,7 @@ class BackdropDeckTest {
         BackdropAsset(id = id, pool = BackdropPool.SF, assetPath = "backdrops/sf/$id.webp")
     }
 
-    private val skiPool = (1..10).map { i ->
+    private val skiPool = (1..16).map { i ->
         val id = "ski-%02d".format(i)
         BackdropAsset(id = id, pool = BackdropPool.SKI, assetPath = "backdrops/ski/$id.webp")
     }
@@ -30,10 +30,10 @@ class BackdropDeckTest {
     }
 
     @Test
-    fun winterShufflesAll20WithoutBackToBackRepeats() {
+    fun winterShufflesAll26WithoutBackToBackRepeats() {
         val deck = SeasonalBackdropDeck(sfPool, skiPool, Random(42))
-        val firstCycle = (1..20).map { deck.next(SeasonMode.WINTER)!!.id }
-        assertEquals(20, firstCycle.toSet().size)
+        val firstCycle = (1..26).map { deck.next(SeasonMode.WINTER)!!.id }
+        assertEquals(26, firstCycle.toSet().size)
 
         val nextAfterBoundary = deck.next(SeasonMode.WINTER)!!.id
         assertNotEquals(firstCycle.last(), nextAfterBoundary)
