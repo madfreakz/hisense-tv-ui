@@ -52,6 +52,11 @@ echo "Granting Notification Access for passive Spotify Now Playing..."
 if [ "$SET_DEFAULT" = "--set-default" ]; then
   echo "Setting Living Room TV as default Home launcher (reversible via scripts/rollback-tv.sh)..."
   "$ADB_BIN" -s "$TARGET" shell pm disable-user --user 0 com.google.android.apps.tv.launcherx || true
+  "$ADB_BIN" -s "$TARGET" shell pm disable-user --user 0 com.google.android.tungsten.setupwraith || true
+  "$ADB_BIN" -s "$TARGET" shell cmd package set-home-activity com.livingroom.tvlauncher/.MainActivity || true
+  "$ADB_BIN" -s "$TARGET" shell cmd role add-role-holder --user 0 android.app.role.HOME com.livingroom.tvlauncher || true
+  echo "Resolved Home activity:"
+  "$ADB_BIN" -s "$TARGET" shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME || true
   "$ADB_BIN" -s "$TARGET" shell am start -a android.intent.action.MAIN -c android.intent.category.HOME
 else
   echo "Launching Living Room TV in safe preview mode (stock Google TV Home remains untouched)..."

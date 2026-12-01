@@ -1,5 +1,6 @@
 package com.livingroom.tvlauncher.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateIntOffsetAsState
 import androidx.compose.animation.core.tween
@@ -117,6 +118,23 @@ fun LauncherScreen() {
 
     var toastMessage by remember { mutableStateOf<String?>(null) }
     var pixelShiftIdx by remember { mutableIntStateOf(0) }
+
+    BackHandler(enabled = true) {
+        when {
+            snowModalOpen -> {
+                snowModalOpen = false
+                runCatching { appFocusRequesters[2].requestFocus() }
+            }
+            allAppsOpen -> {
+                allAppsOpen = false
+                runCatching { appFocusRequesters[0].requestFocus() }
+            }
+            drawerOpen -> {
+                drawerOpen = false
+                runCatching { appFocusRequesters[2].requestFocus() }
+            }
+        }
+    }
 
     fun showToast(msg: String) {
         scope.launch {

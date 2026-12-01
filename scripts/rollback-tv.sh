@@ -32,7 +32,10 @@ fi
 "$ADB_BIN" -s "$TARGET" wait-for-device
 
 echo "Re-enabling stock Google TV Home launcher..."
-"$ADB_BIN" -s "$TARGET" shell pm enable com.google.android.apps.tv.launcherx
+"$ADB_BIN" -s "$TARGET" shell pm enable com.google.android.apps.tv.launcherx || true
+"$ADB_BIN" -s "$TARGET" shell pm enable com.google.android.tungsten.setupwraith || true
+"$ADB_BIN" -s "$TARGET" shell cmd package set-home-activity com.google.android.apps.tv.launcherx/.MainActivity || true
+"$ADB_BIN" -s "$TARGET" shell cmd role add-role-holder --user 0 android.app.role.HOME com.google.android.apps.tv.launcherx || true
 "$ADB_BIN" -s "$TARGET" shell am start -n com.google.android.apps.tv.launcherx/.MainActivity >/dev/null 2>&1 || true
 
 echo "Rollback complete."
