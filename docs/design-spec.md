@@ -85,11 +85,12 @@ Interactive reference mockup: `mockup/index.html`
 - **Ambient Tint:** Extracts dominant warm/muted swatches from `METADATA_KEY_ALBUM_ART` via `androidx.palette:palette-ktx` to tint the card gradient, border glow, and ambient halo.
 - **Layout:** `54dp x 54dp` rounded album cover (`8dp` radius), track title, artist/album subtitle, Spotify badge, progress bar, and elapsed/remaining timestamps.
 
-### 4.3 Live Weather & Palisades 5-Day Snow Modal
-- **Data Provider:** Keyless Open-Meteo Forecast API refreshed every 30 minutes (`WorkManager` / coroutine ticker) with local `SharedPreferences` / DataStore JSON cache so boot renders instantaneously offline.
+### 4.3 Live Weather, Snowpack & Palisades 5-Day Snow Modal
+- **Data Providers:** Keyless Open-Meteo Forecast API + Palisades Tahoe official mountain report snowpack feed (`mtnpowder.com`) refreshed every 30 minutes (`WorkManager` / coroutine ticker) with local `SharedPreferences` JSON cache so boot renders instantaneously offline.
 - **Endpoints & Units:**
   - SF (`37.7749, -122.4194`): `temperature_unit=celsius&wind_speed_unit=mph&timezone=America%2FLos_Angeles`
-  - Palisades Tahoe Summit (`39.1969, -120.2356`, `elevation=2500`): `temperature_unit=celsius&precipitation_unit=inch&past_days=2&forecast_days=7`
+  - Palisades Tahoe Forecast (`39.1969, -120.2356`, `elevation=2500`): `temperature_unit=celsius&precipitation_unit=inch&past_days=2&forecast_days=7`
+  - Palisades Tahoe Snowpack (`Base`, `Mid-Mountain`, `Summit`): `BaseArea.BaseIn` (6200'), `MidMountainArea.BaseIn` (8000'), and `SummitArea.BaseIn` (Siberia Crest 8700'), displayed directly beneath the 4-column forecast strip.
 - **Expandable Modal:** Pressing `Center/OK` on the Palisades card opens a centered `310dp`-wide frosted dialog titled `Palisades Tahoe · 5-Day Snow` showing total 5-day inches badge and 5 daily rows (day name, snow/sun icon, horizontal snow bar, inch total). Strictly excludes wind speed and freezing level.
 
 ### 4.4 Automatic Seasonal Preloaded Backdrops (26 Assets)

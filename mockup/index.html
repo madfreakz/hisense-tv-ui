@@ -712,6 +712,18 @@
       color: var(--text-primary);
     }
 
+    .palisades-snowpack {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding-top: 11px;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .palisades-snowpack .snow-stat-val {
+      font-size: 19.5px;
+    }
+
     /* ===========================
        SPOTIFY NOW PLAYING (AUTO-HIDE + AMBIENT ALBUM TINT)
        =========================== */
@@ -1342,6 +1354,21 @@
                     <div class="snow-stat">
                       <span class="snow-stat-label">Summit</span>
                       <span id="palTemp" class="snow-stat-val">-4°</span>
+                    </div>
+                  </div>
+
+                  <div class="palisades-snowpack" aria-label="Palisades Snowpack Depth">
+                    <div class="snow-stat">
+                      <span class="snow-stat-label">Base</span>
+                      <span id="palBaseDepth" class="snow-stat-val">19"</span>
+                    </div>
+                    <div class="snow-stat">
+                      <span class="snow-stat-label">Mid-Mountain</span>
+                      <span id="palMidDepth" class="snow-stat-val">27"</span>
+                    </div>
+                    <div class="snow-stat">
+                      <span class="snow-stat-label">Summit</span>
+                      <span id="palSummitDepth" class="snow-stat-val">--</span>
                     </div>
                   </div>
                 </div>
@@ -2222,6 +2249,27 @@
           }
         } catch (_) {
           // Fallback remains clean
+        }
+        try {
+          const snowpackUrl = 'https://mtnpowder.com/feed/v3.json?bearer_token=J3UPpMHLH8kcnMvn2GrdCqhQZNBqOplx8lN-6goKyqE&resortId[]=61';
+          const spRes = await fetch(snowpackUrl, { signal: AbortSignal.timeout(6500) });
+          if (spRes.ok) {
+            const spJson = await spRes.json();
+            const sr = spJson && spJson.Resorts && spJson.Resorts[0] && spJson.Resorts[0].SnowReport;
+            if (sr) {
+              const fmtDepth = (area) => {
+                const raw = area && area.BaseIn != null ? String(area.BaseIn).trim() : '--';
+                if (!raw || raw === '--') return '--';
+                const num = Number(raw);
+                return Number.isFinite(num) ? Math.round(num) + '"' : raw;
+              };
+              document.getElementById('palBaseDepth').textContent = fmtDepth(sr.BaseArea);
+              document.getElementById('palMidDepth').textContent = fmtDepth(sr.MidMountainArea);
+              document.getElementById('palSummitDepth').textContent = fmtDepth(sr.SummitArea);
+            }
+          }
+        } catch (_) {
+          // Fallback snowpack remains clean
         }
       }
 

@@ -40,6 +40,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.livingroom.tvlauncher.data.PalisadesState
@@ -327,12 +328,23 @@ fun WeatherStack(
                 SnowMetricCell("7-Day", WeatherParser.formatInches(palisades.snow7dIn))
                 SnowMetricCell("Summit", "${palisades.summitTempC}°")
             }
+
+            HorizontalDivider(color = Color(0x16FFFFFF))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                SnowMetricCell("Base", palisades.snowpack.base, valueSize = 9.75.sp)
+                SnowMetricCell("Mid-Mountain", palisades.snowpack.midMountain, valueSize = 9.75.sp)
+                SnowMetricCell("Summit", palisades.snowpack.summit, valueSize = 9.75.sp)
+            }
         }
     }
 }
 
 @Composable
-private fun SnowMetricCell(label: String, value: String) {
+private fun SnowMetricCell(label: String, value: String, valueSize: TextUnit = 11.sp) {
     Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
         Text(
             text = label,
@@ -343,7 +355,7 @@ private fun SnowMetricCell(label: String, value: String) {
         Text(
             text = value,
             style = TextStyle(
-                fontSize = 11.sp,
+                fontSize = valueSize,
                 fontWeight = FontWeight.Medium,
                 fontFeatureSettings = "tnum",
                 color = TvPalette.TextPrimary

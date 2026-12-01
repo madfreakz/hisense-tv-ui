@@ -10,7 +10,7 @@ A minimal, zero-clutter native **Kotlin + Jetpack Compose for TV** (`androidx.tv
 ## Key Features
 
 - **Mid Band 1x6 Full Tiles:** Six dedicated app tiles (**Netflix**, **YouTube**, **Stremio**, **Prime Video**, **Spotify**, **Les Mills+**) sitting cleanly in the lower-middle band. Monochrome vector logos at rest lift to bright frosted white cards revealing authentic brand accents on D-pad focus.
-- **San Francisco Weather + Palisades Tahoe Snow (Celsius):** Keyless live Open-Meteo forecasts showing current Celsius conditions, 6-hour strip, and 6-day bars for San Francisco, plus a compact Palisades Tahoe card (`24h`, `48h`, `7-Day`, `Summit °C`) that opens an expandable **5-day snowfall breakdown** modal.
+- **San Francisco Weather + Palisades Tahoe Snow & Snowpack (Celsius):** Keyless live Open-Meteo forecasts showing current Celsius conditions, 6-hour strip, and 6-day bars for San Francisco, plus a compact Palisades Tahoe card (`24h`, `48h`, `7-Day`, `Summit °C` forecast + live **Base / Mid-Mountain / Summit** mountain-report snowpack depths) that opens an expandable **5-day snowfall breakdown** modal.
 - **Passive Spotify Now Playing:** Uses Android `MediaSessionManager` and `NotificationListenerService` with zero Spotify OAuth tokens required. Only appears when Spotify playback is active, extracts ambient card tint from album art via `androidx.palette:palette-ktx`, and hides smoothly when paused or stopped.
 - **Automatic Seasonal Preloaded Backdrops (26 Assets):** Bundled offline WebP gallery with zero manual TV backdrop switcher:
   - **Winter (`Nov 1` to `Apr 30`):** Shuffles all **26** scenes (16 Ski + 10 San Francisco) without repeat.

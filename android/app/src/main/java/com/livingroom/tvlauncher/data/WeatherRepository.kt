@@ -59,6 +59,12 @@ enum class SnowStatusDot {
     GROOMED
 }
 
+data class SnowpackLevels(
+    val base: String,
+    val midMountain: String,
+    val summit: String
+)
+
 data class PalisadesState(
     val snow24In: Double,
     val snow48In: Double,
@@ -66,7 +72,8 @@ data class PalisadesState(
     val summitTempC: Int,
     val statusLabel: String,
     val dotType: SnowStatusDot,
-    val fiveDay: List<SnowDayItem>
+    val fiveDay: List<SnowDayItem>,
+    val snowpack: SnowpackLevels = SnowpackLevels("19\"", "27\"", "--")
 )
 
 object WeatherParser {
@@ -299,6 +306,34 @@ object WeatherParser {
         }
         return "$formatted\""
     }
+
+    fun formatSnowpackDepth(raw: String?): String {
+        val trimmed = raw?.trim().orEmpty()
+        if (trimmed.isEmpty() || trimmed == "--") return "--"
+        val numeric = trimmed.toDoubleOrNull()
+        return if (numeric != null) "${numeric.roundToInt()}\"" else trimmed
+    }
+
+    fun parsePalisadesSnowpackJson(jsonText: String): SnowpackLevels {
+        val root = JSONObject(jsonText)
+        val resorts = root.getJSONArray("Resorts")
+        if (resorts.length() == 0) return fallbackSnowpack()
+        val snowReport = resorts.getJSONObject(0).getJSONObject("SnowReport")
+        val baseIn = snowReport.optJSONObject("BaseArea")?.optString("BaseIn", "--")
+        val midIn = snowReport.optJSONObject("MidMountainArea")?.optString("BaseIn", "--")
+        val summitIn = snowReport.optJSONObject("SummitArea")?.optString("BaseIn", "--")
+        return SnowpackLevels(
+            base = formatSnowpackDepth(baseIn),
+            midMountain = formatSnowpackDepth(midIn),
+            summit = formatSnowpackDepth(summitIn)
+        )
+    }
+
+    fun fallbackSnowpack(): SnowpackLevels = SnowpackLevels(
+        base = "19\"",
+        midMountain = "27\"",
+        summit = "--"
+    )
 }
 
 class WeatherRepository(private val context: Context) {
@@ -322,6 +357,11 @@ class WeatherRepository(private val context: Context) {
         return runCatching { WeatherParser.parsePalisadesJson(raw) }.getOrDefault(WeatherParser.fallbackPalisades())
     }
 
+    fun loadCachedSnowpack(): SnowpackLevels {
+        val raw = prefs.getString(KEY_SNOWPACK, null) ?: return WeatherParser.fallbackSnowpack()
+        return runCatching { WeatherParser.parsePalisadesSnowpackJson(raw) }.getOrDefault(WeatherParser.fallbackSnowpack())
+    }
+
     suspend fun fetchLiveSf(): SfWeatherState? = withContext(Dispatchers.IO) {
         val body = getString(SF_URL) ?: return@withContext null
         runCatching {
@@ -340,6 +380,15 @@ class WeatherRepository(private val context: Context) {
         }.getOrNull()
     }
 
+    suspend fun fetchLiveSnowpack(): SnowpackLevels? = withContext(Dispatchers.IO) {
+        val body = getString(SNOWPACK_URL) ?: return@withContext null
+        runCatching {
+            val parsed = WeatherParser.parsePalisadesSnowpackJson(body)
+            prefs.edit().putString(KEY_SNOWPACK, body).apply()
+            parsed
+        }.getOrNull()
+    }
+
     private fun getString(url: String): String? {
         return runCatching {
             val req = Request.Builder().url(url).build()
@@ -352,11 +401,15 @@ class WeatherRepository(private val context: Context) {
     companion object {
         private const val KEY_SF = "sf_json"
         private const val KEY_PALISADES = "pal_json"
+        private const val KEY_SNOWPACK = "pal_snowpack_json"
 
         private const val SF_URL =
             "https://api.open-meteo.com/v1/forecast?latitude=37.7749&longitude=-122.4194&current=temperature_2m,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min&temperature_unit=celsius&wind_speed_unit=mph&timezone=America%2FLos_Angeles&forecast_days=7"
 
         private const val PALISADES_URL =
             "https://api.open-meteo.com/v1/forecast?latitude=39.1969&longitude=-120.2356&elevation=2500&current=temperature_2m,weather_code,snowfall&hourly=snowfall&daily=snowfall_sum,temperature_2m_max,temperature_2m_min&temperature_unit=celsius&precipitation_unit=inch&timezone=America%2FLos_Angeles&past_days=2&forecast_days=7"
+
+        private const val SNOWPACK_URL =
+            "https://mtnpowder.com/feed/v3.json?bearer_token=J3UPpMHLH8kcnMvn2GrdCqhQZNBqOplx8lN-6goKyqE&resortId[]=61"
     }
 }

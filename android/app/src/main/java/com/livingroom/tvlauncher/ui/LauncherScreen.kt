@@ -103,7 +103,11 @@ fun LauncherScreen() {
     var clockEpochMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
 
     var sfWeather by remember { mutableStateOf<SfWeatherState>(weatherRepo.loadCachedSf()) }
-    var palisades by remember { mutableStateOf<PalisadesState>(weatherRepo.loadCachedPalisades()) }
+    var palisades by remember {
+        mutableStateOf(
+            weatherRepo.loadCachedPalisades().copy(snowpack = weatherRepo.loadCachedSnowpack())
+        )
+    }
     val nowPlaying by mediaObserver.nowPlaying.collectAsState()
 
     var drawerOpen by remember { mutableStateOf(false) }
@@ -191,13 +195,16 @@ fun LauncherScreen() {
         }
     }
 
-    // Live Open-Meteo weather refresh every 30 minutes
+    // Live Open-Meteo + Palisades official snowpack refresh every 30 minutes
     LaunchedEffect(Unit) {
         while (true) {
             val liveSf = weatherRepo.fetchLiveSf()
             if (liveSf != null) sfWeather = liveSf
             val livePal = weatherRepo.fetchLivePalisades()
-            if (livePal != null) palisades = livePal
+            val livePack = weatherRepo.fetchLiveSnowpack()
+            palisades = (livePal ?: palisades).copy(
+                snowpack = livePack ?: palisades.snowpack
+            )
             delay(30 * 60 * 1000L)
         }
     }

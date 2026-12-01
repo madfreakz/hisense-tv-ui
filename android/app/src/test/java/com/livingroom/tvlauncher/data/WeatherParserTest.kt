@@ -97,4 +97,27 @@ class WeatherParserTest {
         assertEquals(2.0, pal.fiveDay[0].inches, 0.01)
         assertEquals(7.0, pal.fiveDay[2].inches, 0.01)
     }
+
+    @Test
+    fun parsesPalisadesSnowpackBaseMidSummit() {
+        val sample = """
+            {
+              "Resorts": [
+                {
+                  "Name": "Palisades Tahoe",
+                  "SnowReport": {
+                    "BaseArea": {"Name": "Palisades Base, el. 6200'", "BaseIn": "19"},
+                    "MidMountainArea": {"Name": "Palisades Mid-Mountain, el. 8000'", "BaseIn": "27"},
+                    "SummitArea": {"Name": "Palisades Siberia Crest, el. 8700'", "BaseIn": "--"}
+                  }
+                }
+              ]
+            }
+        """.trimIndent()
+
+        val levels = WeatherParser.parsePalisadesSnowpackJson(sample)
+        assertEquals("19\"", levels.base)
+        assertEquals("27\"", levels.midMountain)
+        assertEquals("--", levels.summit)
+    }
 }
