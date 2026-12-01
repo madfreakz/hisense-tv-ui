@@ -95,7 +95,7 @@ Interactive reference mockup: `mockup/index.html`
 ### 4.4 Automatic Seasonal Preloaded Backdrops (26 Assets)
 - **Preloaded Catalog (`assets/backdrops/`):**
   - `assets/backdrops/ski/ski-01` .. `ski-16`: 16 winter snow & skiing scenes across 9 resorts: Palisades Tahoe (x2), Alpine Meadows (x2), Banff Sunshine Village (x4), Lake Louise (x2), Mammoth Mountain (x2), Breckenridge, Vail, Telluride, and Mt Buller (Victoria, Australia).
-  - `assets/backdrops/sf/sf-01` .. `sf-10`: 10 diverse San Francisco scenes with Golden Gate Twilight (`sf-01`) as the sole Golden Gate Bridge photo, paired with Bay Bridge Blue Hour, Palace of Fine Arts Night, Powell & Mason Cable Car, Twin Peaks Panorama, Ferry Building Dusk, Dolores Park Palms & Skyline, Sutro Baths Pacific Twilight, Financial District Sunset, and Alamo Square Painted Ladies.
+  - `assets/backdrops/sf/sf-01` .. `sf-10`: 10 diverse San Francisco scenes with Golden Gate Twilight (`sf-01`) as the sole Golden Gate Bridge photo, paired with Bay Bridge Moonrise Sunset, Palace of Fine Arts Night, Powell & Mason Cable Car, Twin Peaks Panorama, Ferry Building Dusk, Dolores Park Palms & Skyline, Sutro Baths Pacific Twilight, Financial District Sunset, and Alamo Square Painted Ladies.
   - In the mockup: 26 local `1920x1080` JPEGs.
   - In the production Android APK: transcoded with `cwebp` / `ffmpeg` via `scripts/sync-backdrops.sh` to `1920x1080` WebP (`~7-8 MB` total APK asset footprint) so all 26 load instantaneously offline with zero network dependency.
 - **Automatic Seasonal Selection:**

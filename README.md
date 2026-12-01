@@ -13,7 +13,7 @@ A minimal, zero-clutter native **Kotlin + Jetpack Compose for TV** (`androidx.tv
   - **Winter (`Nov 1` to `Apr 30`):** Shuffles all **26** scenes (16 Ski + 10 San Francisco) without repeat.
   - **Non-Winter (`May 1` to `Oct 31`):** Shuffles the **10** San Francisco scenes only.
   - Ski pool covers snow & skiing scenes across: Palisades Tahoe (x2), Alpine Meadows (x2), Banff Sunshine Village (x4), Lake Louise (x2), Mammoth Mountain (x2), Breckenridge, Vail, Telluride, and Mt Buller (Australia).
-  - San Francisco pool covers: Golden Gate Twilight (the sole Golden Gate Bridge shot), Bay Bridge Blue Hour, Palace of Fine Arts Night, Powell & Mason Cable Car, Twin Peaks Panorama, Ferry Building Dusk, Dolores Park Palms & Skyline, Sutro Baths Pacific Twilight, Financial District Sunset, and Alamo Square Painted Ladies.
+  - San Francisco pool covers: Golden Gate Twilight (the sole Golden Gate Bridge shot), Bay Bridge Moonrise Sunset, Palace of Fine Arts Night, Powell & Mason Cable Car, Twin Peaks Panorama, Ferry Building Dusk, Dolores Park Palms & Skyline, Sutro Baths Pacific Twilight, Financial District Sunset, and Alamo Square Painted Ladies.
 - **Auto Sunset Luminance:** Computes local San Francisco solar elevation continuously (`Day`, `Sunset`, `Night`) to soften Mini-LED night contrast without manual toggles.
 - **Whisper Top Utility Drawer & All Apps Modal:** Pressing `ArrowUp` from the Mid Band opens a 5-item bar (**All Apps**, **HDMI 1**, **HDMI 2**, **Bluetooth Audio**, **TV Settings**). Selecting **All Apps** reveals an alphabetical 4-column modal of all installed TV and sideloaded apps.
 - **Panel Care:** Subtle `±3dp` periodic HUD pixel-shift every 60 seconds during ambient or music sessions.
@@ -52,30 +52,23 @@ Output APK: `android/app/build/outputs/apk/debug/app-debug.apk`
 
 ## Sideloading & Safe Rollback (ADB over Wi-Fi)
 
-1. On your Google TV, enable **Developer Options** (Settings -> System -> About -> click **Android TV OS build** 7 times), then enable **USB / Network Debugging**.
-2. Connect and install from your Mac:
+1. On your Google TV, enable **Developer Options** (`Settings -> System -> About -> Android TV OS build` 7 times), then turn on **USB / Network Debugging**.
+2. Install and launch in safe preview mode first (leaves stock Google TV Home untouched):
 
 ```bash
-adb connect <TV_IP_ADDRESS>:5555
-adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+./scripts/install-tv.sh <TV_IP_ADDRESS>
 ```
 
-3. Grant **Notification Access** for the launcher (required so Android `MediaSessionManager` can display passive Spotify Now Playing state):
+3. Once verified, make it your default Home screen:
 
 ```bash
-adb shell cmd notification allow_listener com.livingroom.tvlauncher/.service.MediaNotificationListener
+./scripts/install-tv.sh <TV_IP_ADDRESS> --set-default
 ```
 
-4. Disable the stock Google TV Home screen per-user so pressing Home launches directly into the custom UI:
+4. **Instant 1-Command Rollback:** Restore stock Google TV Home at any time without root or factory reset:
 
 ```bash
-adb shell pm disable-user --user 0 com.google.android.apps.tv.launcherx
-```
-
-5. **Instant 1-Command Rollback:** Re-enable the stock Google TV launcher at any time without root or factory reset:
-
-```bash
-adb shell pm enable com.google.android.apps.tv.launcherx
+./scripts/rollback-tv.sh <TV_IP_ADDRESS>
 ```
 
 ---
@@ -83,12 +76,14 @@ adb shell pm enable com.google.android.apps.tv.launcherx
 ## Project Structure
 
 ```text
-assets/backdrops/       # 20 master 1920x1080 JPEG backdrops (sf/ and ski/)
-docs/design-spec.md     # Hardware targets, UI grid, and system architecture
-mockup/index.html       # Interactive 16:9 Chrome prototype with scale switcher
-mockup/gallery.html     # 20-image contact sheet for backdrop review
+assets/backdrops/        # 26 master 1920x1080 JPEG backdrops (sf/ and ski/)
+docs/design-spec.md      # Hardware targets, UI grid, and system architecture
+mockup/index.html        # Interactive 16:9 Chrome prototype with scale switcher
+mockup/gallery.html      # 26-image contact sheet of all active backdrops
 scripts/sync-backdrops.sh
-android/                # Native Kotlin + Jetpack Compose for TV Gradle project
+scripts/install-tv.sh
+scripts/rollback-tv.sh
+android/                 # Native Kotlin + Jetpack Compose for TV Gradle project
 ```
 
 ---
