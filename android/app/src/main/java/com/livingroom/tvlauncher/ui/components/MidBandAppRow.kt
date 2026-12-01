@@ -58,7 +58,7 @@ fun MidBandAppRow(
     apps: List<CoreAppSpec>,
     focusRequesters: List<FocusRequester>,
     onAppClick: (CoreAppSpec) -> Unit,
-    onMoveUpToDrawer: () -> Unit,
+    onMoveUpFromTile: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -71,7 +71,7 @@ fun MidBandAppRow(
                 spec = spec,
                 focusRequester = focusRequesters[index],
                 onClick = { onAppClick(spec) },
-                onMoveUpToDrawer = onMoveUpToDrawer,
+                onMoveUpToWidget = { onMoveUpFromTile(index) },
                 modifier = Modifier.weight(1f)
             )
         }
@@ -83,7 +83,7 @@ private fun FullAppTile(
     spec: CoreAppSpec,
     focusRequester: FocusRequester,
     onClick: () -> Unit,
-    onMoveUpToDrawer: () -> Unit,
+    onMoveUpToWidget: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var focused by remember { mutableStateOf(false) }
@@ -124,7 +124,7 @@ private fun FullAppTile(
             .onFocusChanged { focused = it.isFocused }
             .onPreviewKeyEvent { event ->
                 if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionUp) {
-                    onMoveUpToDrawer()
+                    onMoveUpToWidget()
                     true
                 } else {
                     false

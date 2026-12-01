@@ -76,13 +76,13 @@ fun PalisadesSnowModal(
     ) {
         Column(
             modifier = Modifier
-                .width(310.dp)
+                .width(340.dp)
                 .clip(RoundedCornerShape(16.dp))
-                .background(Color(0xD9121720))
+                .background(Color(0xE3111620))
                 .border(1.dp, Color(0x29FFFFFF), RoundedCornerShape(16.dp))
                 .clickable(enabled = false) {}
                 .padding(horizontal = 18.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(11.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -90,11 +90,13 @@ fun PalisadesSnowModal(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Palisades Tahoe · 5-Day Snow",
-                    fontSize = 12.sp,
+                    text = "Palisades Tahoe · Snow Report",
+                    fontSize = 11.5.sp,
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = (-0.2).sp,
-                    color = Color(0xF5FFFFFF)
+                    color = Color(0xF5FFFFFF),
+                    maxLines = 1,
+                    softWrap = false
                 )
                 Box(
                     modifier = Modifier
@@ -104,7 +106,9 @@ fun PalisadesSnowModal(
                         .padding(horizontal = 7.dp, vertical = 3.dp)
                 ) {
                     Text(
-                        text = "${WeatherParser.formatInches(total5Day)} Total",
+                        text = "${WeatherParser.formatInches(total5Day)} 5-Day",
+                        maxLines = 1,
+                        softWrap = false,
                         style = TextStyle(
                             fontSize = 7.25.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -112,6 +116,35 @@ fun PalisadesSnowModal(
                             color = Color(0xFFBAE6FD)
                         )
                     )
+                }
+            }
+
+            // Live Snowpack & Forecast Summary Strip
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(Color(0x14FFFFFF))
+                    .border(1.dp, Color(0x1AFFFFFF), RoundedCornerShape(10.dp))
+                    .padding(horizontal = 12.dp, vertical = 9.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    PalisadesStatCell("Base (6,200')", palisades.snowpack.base)
+                    PalisadesStatCell("Mid-Mountain (8,000')", palisades.snowpack.midMountain)
+                    PalisadesStatCell("Summit (8,700')", palisades.snowpack.summit)
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    PalisadesStatCell("24h Snow", WeatherParser.formatInches(palisades.snow24In))
+                    PalisadesStatCell("48h Snow", WeatherParser.formatInches(palisades.snow48In))
+                    PalisadesStatCell("7-Day", WeatherParser.formatInches(palisades.snow7dIn))
+                    PalisadesStatCell("Summit Temp", "${palisades.summitTempC}°C")
                 }
             }
 
@@ -176,5 +209,30 @@ fun PalisadesSnowModal(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun PalisadesStatCell(label: String, value: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+            text = label,
+            fontSize = 6.25.sp,
+            fontWeight = FontWeight.Medium,
+            color = Color(0x80FFFFFF),
+            maxLines = 1,
+            softWrap = false
+        )
+        Text(
+            text = value,
+            maxLines = 1,
+            softWrap = false,
+            style = TextStyle(
+                fontSize = 9.sp,
+                fontWeight = FontWeight.SemiBold,
+                fontFeatureSettings = "tnum",
+                color = Color(0xF5FFFFFF)
+            )
+        )
     }
 }

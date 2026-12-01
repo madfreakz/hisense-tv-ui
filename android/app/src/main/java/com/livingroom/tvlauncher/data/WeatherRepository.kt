@@ -27,14 +27,16 @@ enum class WeatherIconType {
 data class HourlySlot(
     val label: String,
     val icon: WeatherIconType,
-    val tempC: Int
+    val tempC: Int,
+    val precipProb: Int = 0
 )
 
 data class DailyForecast(
     val day: String,
     val icon: WeatherIconType,
     val lowC: Int,
-    val highC: Int
+    val highC: Int,
+    val precipProb: Int = 0
 )
 
 data class SfWeatherState(
@@ -45,7 +47,14 @@ data class SfWeatherState(
     val lowC: Int,
     val outlook: String,
     val hourly: List<HourlySlot>,
-    val weekly: List<DailyForecast>
+    val weekly: List<DailyForecast>,
+    val feelsLikeC: Int = tempC,
+    val humidityPct: Int = 62,
+    val windMph: Int = 8,
+    val uvIndexMax: Double = 4.0,
+    val sunriseLabel: String = "7:06 AM",
+    val sunsetLabel: String = "4:52 PM",
+    val extendedHourly: List<HourlySlot> = hourly
 )
 
 data class SnowDayItem(
@@ -95,6 +104,8 @@ object WeatherParser {
         val root = JSONObject(jsonText)
         val current = root.getJSONObject("current")
         val tempC = current.getDouble("temperature_2m").roundToInt()
+        val feelsLikeC = current.optDouble("apparent_temperature", tempC.toDouble()).roundToInt()
+        val humidityPct = current.optInt("relative_humidity_2m", 62)
         val code = current.getInt("weather_code")
         val wind = current.optDouble("wind_speed_10m", 8.0).roundToInt()
 
@@ -110,6 +121,7 @@ object WeatherParser {
         val hPops = hourlyObj.optJSONArray("precipitation_probability")
 
         val isoFmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.US)
+        val timeShortFmt = SimpleDateFormat("h:mm a", Locale.US)
         var startIdx = 0
         for (i in 0 until hTimes.length()) {
             val tMillis = runCatching { isoFmt.parse(hTimes.getString(i))?.time }.getOrNull() ?: continue
@@ -119,10 +131,10 @@ object WeatherParser {
             }
         }
 
-        val hourlyList = mutableListOf<HourlySlot>()
+        val extendedHourlyList = mutableListOf<HourlySlot>()
         var maxPop = 0
-        val endHour = minOf(startIdx + 6, hTimes.length())
-        for (i in startIdx until endHour) {
+        val endExtended = minOf(startIdx + 10, hTimes.length())
+        for (i in startIdx until endExtended) {
             val parsed = runCatching { isoFmt.parse(hTimes.getString(i)) }.getOrNull()
             val c = Calendar.getInstance()
             if (parsed != null) c.time = parsed
@@ -136,24 +148,36 @@ object WeatherParser {
             val slotNight = hr >= 18 || hr < 6
             val (_, slotIcon) = iconForCode(hCodes.getInt(i), slotNight)
             val pop = if (hPops != null) hPops.optInt(i, 0) else 0
-            if (pop > maxPop) maxPop = pop
-            hourlyList.add(
+            if (i < startIdx + 6 && pop > maxPop) maxPop = pop
+            extendedHourlyList.add(
                 HourlySlot(
                     label = label,
                     icon = slotIcon,
-                    tempC = hTemps.getDouble(i).roundToInt()
+                    tempC = hTemps.getDouble(i).roundToInt(),
+                    precipProb = pop
                 )
             )
         }
+        val hourlyList = extendedHourlyList.take(6)
 
         val dailyObj = root.getJSONObject("daily")
         val dTimes = dailyObj.getJSONArray("time")
         val dCodes = dailyObj.getJSONArray("weather_code")
         val dMax = dailyObj.getJSONArray("temperature_2m_max")
         val dMin = dailyObj.getJSONArray("temperature_2m_min")
+        val dPops = dailyObj.optJSONArray("precipitation_probability_max")
+        val dUvs = dailyObj.optJSONArray("uv_index_max")
+        val dSunrises = dailyObj.optJSONArray("sunrise")
+        val dSunsets = dailyObj.optJSONArray("sunset")
 
         val hiToday = dMax.getDouble(0).roundToInt()
         val loToday = dMin.getDouble(0).roundToInt()
+        val uvMax = dUvs?.optDouble(0, 4.0) ?: 4.0
+        val sunriseRaw = dSunrises?.optString(0, "").orEmpty()
+        val sunsetRaw = dSunsets?.optString(0, "").orEmpty()
+        val sunriseLabel = runCatching { isoFmt.parse(sunriseRaw) }.getOrNull()?.let { timeShortFmt.format(it) } ?: "7:06 AM"
+        val sunsetLabel = runCatching { isoFmt.parse(sunsetRaw) }.getOrNull()?.let { timeShortFmt.format(it) } ?: "4:52 PM"
+
         val (dayCond, _) = iconForCode(dCodes.getInt(0), false)
         val outlook = if (maxPop >= 40) {
             "Chance of rain ($maxPop%) with $wind mph coastal winds."
@@ -173,7 +197,8 @@ object WeatherParser {
                     day = dName,
                     icon = dIcon,
                     lowC = dMin.getDouble(i).roundToInt(),
-                    highC = dMax.getDouble(i).roundToInt()
+                    highC = dMax.getDouble(i).roundToInt(),
+                    precipProb = dPops?.optInt(i, 0) ?: 0
                 )
             )
         }
@@ -186,7 +211,14 @@ object WeatherParser {
             lowC = loToday,
             outlook = outlook,
             hourly = hourlyList,
-            weekly = weeklyList
+            weekly = weeklyList,
+            feelsLikeC = feelsLikeC,
+            humidityPct = humidityPct,
+            windMph = wind,
+            uvIndexMax = uvMax,
+            sunriseLabel = sunriseLabel,
+            sunsetLabel = sunsetLabel,
+            extendedHourly = extendedHourlyList
         )
     }
 
@@ -404,7 +436,7 @@ class WeatherRepository(private val context: Context) {
         private const val KEY_SNOWPACK = "pal_snowpack_json"
 
         private const val SF_URL =
-            "https://api.open-meteo.com/v1/forecast?latitude=37.7749&longitude=-122.4194&current=temperature_2m,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min&temperature_unit=celsius&wind_speed_unit=mph&timezone=America%2FLos_Angeles&forecast_days=7"
+            "https://api.open-meteo.com/v1/forecast?latitude=37.7749&longitude=-122.4194&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max&temperature_unit=celsius&wind_speed_unit=mph&timezone=America%2FLos_Angeles&forecast_days=7"
 
         private const val PALISADES_URL =
             "https://api.open-meteo.com/v1/forecast?latitude=39.1969&longitude=-120.2356&elevation=2500&current=temperature_2m,weather_code,snowfall&hourly=snowfall&daily=snowfall_sum,temperature_2m_max,temperature_2m_min&temperature_unit=celsius&precipitation_unit=inch&timezone=America%2FLos_Angeles&past_days=2&forecast_days=7"

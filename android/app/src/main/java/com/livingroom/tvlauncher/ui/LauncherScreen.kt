@@ -53,6 +53,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.livingroom.tvlauncher.data.AppCatalog
 import com.livingroom.tvlauncher.data.BackdropAsset
 import com.livingroom.tvlauncher.data.BackdropRepository
+import com.livingroom.tvlauncher.data.CoreAppId
 import com.livingroom.tvlauncher.data.InstalledAppEntry
 import com.livingroom.tvlauncher.data.MediaPlaybackObserver
 import com.livingroom.tvlauncher.data.PalisadesState
@@ -68,6 +69,7 @@ import com.livingroom.tvlauncher.ui.components.BackdropLayer
 import com.livingroom.tvlauncher.ui.components.ClockBlock
 import com.livingroom.tvlauncher.ui.components.MidBandAppRow
 import com.livingroom.tvlauncher.ui.components.PalisadesSnowModal
+import com.livingroom.tvlauncher.ui.components.SfWeatherModal
 import com.livingroom.tvlauncher.ui.components.SpotifyNowPlayingCard
 import com.livingroom.tvlauncher.ui.components.UtilityAction
 import com.livingroom.tvlauncher.ui.components.UtilityDrawer
@@ -115,6 +117,12 @@ private fun LauncherCanvas() {
     val coreApps = remember { AppCatalog.coreApps }
     val appFocusRequesters = remember { List(coreApps.size) { FocusRequester() } }
     val drawerFocusRequester = remember { FocusRequester() }
+    val sfWeatherFocusRequester = remember { FocusRequester() }
+    val palisadesFocusRequester = remember { FocusRequester() }
+    val spotifyHeaderFocusRequester = remember { FocusRequester() }
+    val spotifyPrevFocusRequester = remember { FocusRequester() }
+    val spotifyPlayPauseFocusRequester = remember { FocusRequester() }
+    val spotifyNextFocusRequester = remember { FocusRequester() }
 
     val (sfAssets, skiAssets) = remember { BackdropRepository.loadBundledAssets(context) }
     val backdropDeck = remember(sfAssets, skiAssets) {
@@ -135,6 +143,7 @@ private fun LauncherCanvas() {
     val nowPlaying by mediaObserver.nowPlaying.collectAsState()
 
     var drawerOpen by remember { mutableStateOf(false) }
+    var sfModalOpen by remember { mutableStateOf(false) }
     var snowModalOpen by remember { mutableStateOf(false) }
     var allAppsOpen by remember { mutableStateOf(false) }
     var installedApps by remember { mutableStateOf<List<InstalledAppEntry>>(emptyList()) }
@@ -144,9 +153,13 @@ private fun LauncherCanvas() {
 
     BackHandler(enabled = true) {
         when {
+            sfModalOpen -> {
+                sfModalOpen = false
+                runCatching { sfWeatherFocusRequester.requestFocus() }
+            }
             snowModalOpen -> {
                 snowModalOpen = false
-                runCatching { appFocusRequesters[2].requestFocus() }
+                runCatching { palisadesFocusRequester.requestFocus() }
             }
             allAppsOpen -> {
                 allAppsOpen = false
@@ -154,7 +167,7 @@ private fun LauncherCanvas() {
             }
             drawerOpen -> {
                 drawerOpen = false
-                runCatching { appFocusRequesters[2].requestFocus() }
+                runCatching { sfWeatherFocusRequester.requestFocus() }
             }
         }
     }
@@ -232,13 +245,13 @@ private fun LauncherCanvas() {
     LaunchedEffect(Unit) {
         while (true) {
             delay(60_000L)
-            if (!drawerOpen && !snowModalOpen && !allAppsOpen) {
+            if (!drawerOpen && !sfModalOpen && !snowModalOpen && !allAppsOpen) {
                 pixelShiftIdx = (pixelShiftIdx + 1) % PIXEL_SHIFT_STEPS.size
             }
         }
     }
 
-    // Spotify real-time progress bar tick while playing
+    // Spotify real-time progress bar tick while playing or paused
     LaunchedEffect(nowPlaying != null) {
         while (nowPlaying != null) {
             delay(1000L)
@@ -260,9 +273,10 @@ private fun LauncherCanvas() {
         }
     }
 
+    val anyModalOpen = sfModalOpen || snowModalOpen || allAppsOpen
     val targetOffset = PIXEL_SHIFT_STEPS[pixelShiftIdx]
     val hudOffset by animateIntOffsetAsState(
-        targetValue = if (!drawerOpen && !snowModalOpen && !allAppsOpen) {
+        targetValue = if (!drawerOpen && !anyModalOpen) {
             IntOffset(targetOffset.first, targetOffset.second)
         } else {
             IntOffset.Zero
@@ -275,12 +289,11 @@ private fun LauncherCanvas() {
         BackdropLayer(activeBackdrop = activeBackdrop, solarPhase = solarPhase)
 
         // Foreground HUD (authored in dp for 960dp x 540dp logical TV canvas)
-        val dimUpperHud = drawerOpen || snowModalOpen || allAppsOpen
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .offset { hudOffset }
-                .alpha(if (snowModalOpen || allAppsOpen) 0.18f else 1f)
+                .alpha(if (anyModalOpen) 0.18f else 1f)
                 .padding(start = 36.dp, top = 26.dp, end = 36.dp, bottom = 68.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
@@ -306,6 +319,24 @@ private fun LauncherCanvas() {
 
                     SpotifyNowPlayingCard(
                         nowPlaying = nowPlaying,
+                        headerFocusRequester = spotifyHeaderFocusRequester,
+                        prevFocusRequester = spotifyPrevFocusRequester,
+                        playPauseFocusRequester = spotifyPlayPauseFocusRequester,
+                        nextFocusRequester = spotifyNextFocusRequester,
+                        onOpenApp = {
+                            val activePkg = mediaObserver.activePackageName()
+                            val launched = (activePkg != null && AppCatalog.launchPackage(context, activePkg)) ||
+                                AppCatalog.launchCoreApp(context, coreApps.first { it.id == CoreAppId.SPOTIFY })
+                            if (!launched) showToast("Spotify is not installed")
+                        },
+                        onPrevious = { mediaObserver.skipToPrevious() },
+                        onTogglePlayPause = { mediaObserver.togglePlayPause() },
+                        onNext = { mediaObserver.skipToNext() },
+                        onMoveUpToDrawer = { drawerOpen = true },
+                        onMoveRight = { runCatching { palisadesFocusRequester.requestFocus() } },
+                        onMoveDown = { tileIndex ->
+                            runCatching { appFocusRequesters[tileIndex.coerceIn(0, appFocusRequesters.lastIndex)].requestFocus() }
+                        },
                         modifier = Modifier.padding(bottom = 14.dp)
                     )
                 }
@@ -313,10 +344,28 @@ private fun LauncherCanvas() {
                 WeatherStack(
                     sf = sfWeather,
                     palisades = palisades,
+                    sfFocusRequester = sfWeatherFocusRequester,
+                    palisadesFocusRequester = palisadesFocusRequester,
+                    onSfClick = {
+                        drawerOpen = false
+                        allAppsOpen = false
+                        snowModalOpen = false
+                        sfModalOpen = true
+                    },
                     onPalisadesClick = {
                         drawerOpen = false
                         allAppsOpen = false
+                        sfModalOpen = false
                         snowModalOpen = true
+                    },
+                    onMoveUpFromSf = { drawerOpen = true },
+                    onMoveLeftFromWeather = {
+                        if (nowPlaying != null) {
+                            runCatching { spotifyPlayPauseFocusRequester.requestFocus() }
+                        }
+                    },
+                    onMoveDownFromPalisades = {
+                        runCatching { appFocusRequesters[4].requestFocus() }
                     },
                     modifier = Modifier.alpha(if (drawerOpen) 0.18f else 1f)
                 )
@@ -330,19 +379,25 @@ private fun LauncherCanvas() {
                     val launched = AppCatalog.launchCoreApp(context, spec)
                     if (!launched) showToast("${spec.title} is not installed")
                 },
-                onMoveUpToDrawer = { drawerOpen = true }
+                onMoveUpFromTile = { tileIndex ->
+                    if (tileIndex <= 2 && nowPlaying != null) {
+                        runCatching { spotifyPlayPauseFocusRequester.requestFocus() }
+                    } else {
+                        runCatching { palisadesFocusRequester.requestFocus() }
+                    }
+                }
             )
         }
 
         // Whisper Top Utility Handle & Hidden Utility Drawer
         WhisperTopHandle(
-            visible = !drawerOpen && !snowModalOpen && !allAppsOpen,
+            visible = !drawerOpen && !anyModalOpen,
             onClick = { drawerOpen = true },
             modifier = Modifier.align(Alignment.TopCenter)
         )
 
         UtilityDrawer(
-            open = drawerOpen && !snowModalOpen && !allAppsOpen,
+            open = drawerOpen && !anyModalOpen,
             firstItemFocusRequester = drawerFocusRequester,
             onAction = { action ->
                 when (action) {
@@ -371,17 +426,27 @@ private fun LauncherCanvas() {
             },
             onClose = {
                 drawerOpen = false
-                runCatching { appFocusRequesters[2].requestFocus() }
+                runCatching { sfWeatherFocusRequester.requestFocus() }
             },
             modifier = Modifier.align(Alignment.TopCenter)
         )
+
+        if (sfModalOpen) {
+            SfWeatherModal(
+                sf = sfWeather,
+                onDismiss = {
+                    sfModalOpen = false
+                    runCatching { sfWeatherFocusRequester.requestFocus() }
+                }
+            )
+        }
 
         if (snowModalOpen) {
             PalisadesSnowModal(
                 palisades = palisades,
                 onDismiss = {
                     snowModalOpen = false
-                    runCatching { appFocusRequesters[2].requestFocus() }
+                    runCatching { palisadesFocusRequester.requestFocus() }
                 }
             )
         }

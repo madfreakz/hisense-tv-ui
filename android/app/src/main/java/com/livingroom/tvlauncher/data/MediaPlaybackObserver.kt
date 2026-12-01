@@ -23,7 +23,9 @@ data class NowPlayingState(
     val ambientEnd: Color,
     val accentBorder: Color,
     val positionMs: Long,
-    val durationMs: Long
+    val durationMs: Long,
+    val isPlaying: Boolean = true,
+    val packageName: String = "com.spotify.tv.android"
 )
 
 class MediaPlaybackObserver(private val context: Context) {
@@ -34,6 +36,7 @@ class MediaPlaybackObserver(private val context: Context) {
     private val listenerComponent = ComponentName(context, MediaNotificationListener::class.java)
     private var activeController: MediaController? = null
     private var manager: MediaSessionManager? = null
+    private var pausedSinceElapsedMs: Long? = null
 
     private val sessionsListener = MediaSessionManager.OnActiveSessionsChangedListener { controllers ->
         bindController(selectPreferredController(controllers.orEmpty()))
@@ -81,22 +84,74 @@ class MediaPlaybackObserver(private val context: Context) {
         }
     }
 
+    fun togglePlayPause() {
+        val controller = activeController ?: return
+        val state = controller.playbackState?.state
+        runCatching {
+            if (state == PlaybackState.STATE_PLAYING || state == PlaybackState.STATE_BUFFERING) {
+                controller.transportControls.pause()
+            } else {
+                controller.transportControls.play()
+            }
+        }
+    }
+
+    fun skipToPrevious() {
+        runCatching { activeController?.transportControls?.skipToPrevious() }
+    }
+
+    fun skipToNext() {
+        runCatching { activeController?.transportControls?.skipToNext() }
+    }
+
+    fun activePackageName(): String? = activeController?.packageName
+
     fun tickPosition() {
         val controller = activeController ?: return
         val pb = controller.playbackState ?: return
-        if (pb.state != PlaybackState.STATE_PLAYING) {
+        val state = pb.state
+        val current = _nowPlaying.value ?: return
+
+        if (state == PlaybackState.STATE_PAUSED) {
+            val pausedSince = pausedSinceElapsedMs ?: SystemClock.elapsedRealtime().also {
+                pausedSinceElapsedMs = it
+            }
+            if (SystemClock.elapsedRealtime() - pausedSince >= PAUSED_IDLE_HIDE_MS) {
+                _nowPlaying.value = null
+            } else if (current.isPlaying) {
+                _nowPlaying.value = current.copy(isPlaying = false)
+            }
+            return
+        }
+
+        if (state != PlaybackState.STATE_PLAYING && state != PlaybackState.STATE_BUFFERING) {
             if (_nowPlaying.value != null) _nowPlaying.value = null
             return
         }
-        val current = _nowPlaying.value ?: return
+
+        pausedSinceElapsedMs = null
         val computedPos = computeRealtimePositionMs(pb)
-        _nowPlaying.value = current.copy(positionMs = computedPos.coerceIn(0L, maxOf(1L, current.durationMs)))
+        _nowPlaying.value = current.copy(
+            positionMs = computedPos.coerceIn(0L, maxOf(1L, current.durationMs)),
+            isPlaying = true
+        )
     }
 
     private fun selectPreferredController(controllers: List<MediaController>): MediaController? {
-        val playing = controllers.filter { it.playbackState?.state == PlaybackState.STATE_PLAYING }
-        val spotify = playing.firstOrNull { isSpotifyPackage(it.packageName) }
-        return spotify ?: playing.firstOrNull()
+        val visible = controllers.filter { ctrl ->
+            val st = ctrl.playbackState?.state
+            st == PlaybackState.STATE_PLAYING ||
+                st == PlaybackState.STATE_BUFFERING ||
+                st == PlaybackState.STATE_PAUSED
+        }
+        val playing = visible.filter {
+            val st = it.playbackState?.state
+            st == PlaybackState.STATE_PLAYING || st == PlaybackState.STATE_BUFFERING
+        }
+        return playing.firstOrNull { isSpotifyPackage(it.packageName) }
+            ?: playing.firstOrNull()
+            ?: visible.firstOrNull { isSpotifyPackage(it.packageName) }
+            ?: visible.firstOrNull()
     }
 
     private fun isSpotifyPackage(pkg: String?): Boolean {
@@ -117,10 +172,28 @@ class MediaPlaybackObserver(private val context: Context) {
     private fun emitCurrent() {
         val controller = activeController
         val pb = controller?.playbackState
-        if (controller == null || pb == null || pb.state != PlaybackState.STATE_PLAYING) {
+        val state = pb?.state
+        val isActive = state == PlaybackState.STATE_PLAYING || state == PlaybackState.STATE_BUFFERING
+        val isPaused = state == PlaybackState.STATE_PAUSED
+
+        if (controller == null || pb == null || (!isActive && !isPaused)) {
+            pausedSinceElapsedMs = null
             _nowPlaying.value = null
             return
         }
+
+        if (isPaused) {
+            val pausedSince = pausedSinceElapsedMs ?: SystemClock.elapsedRealtime().also {
+                pausedSinceElapsedMs = it
+            }
+            if (SystemClock.elapsedRealtime() - pausedSince >= PAUSED_IDLE_HIDE_MS) {
+                _nowPlaying.value = null
+                return
+            }
+        } else {
+            pausedSinceElapsedMs = null
+        }
+
         val meta = controller.metadata
         val title = meta?.getString(MediaMetadata.METADATA_KEY_TITLE)?.trim().orEmpty()
         if (title.isEmpty()) {
@@ -133,7 +206,11 @@ class MediaPlaybackObserver(private val context: Context) {
         val art = meta?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
             ?: meta?.getBitmap(MediaMetadata.METADATA_KEY_ART)
         val durationMs = meta?.getLong(MediaMetadata.METADATA_KEY_DURATION)?.coerceAtLeast(1L) ?: 1L
-        val posMs = computeRealtimePositionMs(pb).coerceIn(0L, durationMs)
+        val posMs = if (isActive) {
+            computeRealtimePositionMs(pb).coerceIn(0L, durationMs)
+        } else {
+            pb.position.coerceIn(0L, durationMs)
+        }
 
         val (startCol, endCol, borderCol) = extractAmbientTint(art)
 
@@ -145,7 +222,9 @@ class MediaPlaybackObserver(private val context: Context) {
             ambientEnd = endCol,
             accentBorder = borderCol,
             positionMs = posMs,
-            durationMs = durationMs
+            durationMs = durationMs,
+            isPlaying = isActive,
+            packageName = controller.packageName ?: "com.spotify.tv.android"
         )
     }
 
@@ -178,5 +257,9 @@ class MediaPlaybackObserver(private val context: Context) {
             Color(0xFF0E1618).copy(alpha = 0.64f),
             accent.copy(alpha = 0.34f)
         )
+    }
+
+    private companion object {
+        const val PAUSED_IDLE_HIDE_MS = 180_000L
     }
 }

@@ -120,4 +120,57 @@ class WeatherParserTest {
         assertEquals("27\"", levels.midMountain)
         assertEquals("--", levels.summit)
     }
+
+    @Test
+    fun parsesExpandedSfWeatherDetailMetrics() {
+        val sample = """
+            {
+              "current": {
+                "temperature_2m": 14.2,
+                "apparent_temperature": 12.6,
+                "relative_humidity_2m": 74,
+                "weather_code": 2,
+                "wind_speed_10m": 11.4
+              },
+              "hourly": {
+                "time": [
+                  "2026-12-01T10:00",
+                  "2026-12-01T11:00",
+                  "2026-12-01T12:00",
+                  "2026-12-01T13:00",
+                  "2026-12-01T14:00",
+                  "2026-12-01T15:00",
+                  "2026-12-01T16:00",
+                  "2026-12-01T17:00"
+                ],
+                "temperature_2m": [14.2, 15.1, 16.0, 16.4, 16.2, 15.5, 14.6, 13.8],
+                "weather_code": [2, 2, 0, 0, 0, 2, 2, 3],
+                "precipitation_probability": [10, 15, 5, 5, 10, 20, 25, 30]
+              },
+              "daily": {
+                "time": ["2026-12-01", "2026-12-02", "2026-12-03"],
+                "weather_code": [2, 0, 61],
+                "temperature_2m_max": [16.5, 17.8, 13.9],
+                "temperature_2m_min": [9.2, 8.7, 8.1],
+                "sunrise": ["2026-12-01T07:06", "2026-12-02T07:07", "2026-12-03T07:08"],
+                "sunset": ["2026-12-01T16:51", "2026-12-02T16:51", "2026-12-03T16:51"],
+                "uv_index_max": [3.8, 4.1, 2.2],
+                "precipitation_probability_max": [25, 10, 75]
+              }
+            }
+        """.trimIndent()
+
+        val now = SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.US).parse("2026-12-01T09:45")!!.time
+        val state = WeatherParser.parseSfJson(sample, now)
+
+        assertEquals(13, state.feelsLikeC)
+        assertEquals(74, state.humidityPct)
+        assertEquals(11, state.windMph)
+        assertEquals(3.8, state.uvIndexMax, 0.01)
+        assertEquals("7:06 AM", state.sunriseLabel)
+        assertEquals("4:51 PM", state.sunsetLabel)
+        assertEquals(6, state.hourly.size)
+        assertEquals(8, state.extendedHourly.size)
+        assertEquals(75, state.weekly[1].precipProb)
+    }
 }

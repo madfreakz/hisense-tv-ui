@@ -28,6 +28,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -36,6 +38,11 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -56,7 +63,13 @@ import kotlin.math.min
 fun WeatherStack(
     sf: SfWeatherState,
     palisades: PalisadesState,
+    sfFocusRequester: FocusRequester,
+    palisadesFocusRequester: FocusRequester,
+    onSfClick: () -> Unit,
     onPalisadesClick: () -> Unit,
+    onMoveUpFromSf: () -> Unit,
+    onMoveLeftFromWeather: () -> Unit,
+    onMoveDownFromPalisades: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -64,13 +77,42 @@ fun WeatherStack(
         horizontalAlignment = Alignment.End,
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        // Apple Weather Inspired SF Card (Celsius)
+        // Apple Weather Inspired SF Card (Celsius, Click / Center opens Detail Modal)
+        var sfFocused by remember { mutableStateOf(false) }
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(15.dp))
-                .background(TvPalette.GlassBg)
-                .border(1.dp, TvPalette.GlassBorder, RoundedCornerShape(15.dp))
+                .background(if (sfFocused) Color(0x881C2432) else TvPalette.GlassBg)
+                .border(
+                    BorderStroke(1.dp, if (sfFocused) Color(0xCCFFFFFF) else TvPalette.GlassBorder),
+                    RoundedCornerShape(15.dp)
+                )
+                .focusRequester(sfFocusRequester)
+                .onFocusChanged { sfFocused = it.isFocused }
+                .onPreviewKeyEvent { event ->
+                    if (event.type == KeyEventType.KeyDown) {
+                        when (event.key) {
+                            Key.DirectionUp -> {
+                                onMoveUpFromSf()
+                                true
+                            }
+                            Key.DirectionDown -> {
+                                runCatching { palisadesFocusRequester.requestFocus() }
+                                true
+                            }
+                            Key.DirectionLeft -> {
+                                onMoveLeftFromWeather()
+                                true
+                            }
+                            else -> false
+                        }
+                    } else {
+                        false
+                    }
+                }
+                .focusable()
+                .clickable(onClick = onSfClick)
                 .padding(horizontal = 13.dp, vertical = 11.dp)
         ) {
             Row(
@@ -112,7 +154,17 @@ fun WeatherStack(
                     horizontalAlignment = Alignment.End,
                     verticalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
-                    WeatherVectorIcon(icon = sf.icon, size = 18.dp)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        WeatherVectorIcon(icon = sf.icon, size = 18.dp)
+                        Text(
+                            text = "›",
+                            fontSize = 9.sp,
+                            color = if (sfFocused) Color.White else Color(0x7AFFFFFF)
+                        )
+                    }
                     Text(
                         text = "H:${sf.highC}°  L:${sf.lowC}°",
                         style = TextStyle(
@@ -260,7 +312,7 @@ fun WeatherStack(
             }
         }
 
-        // Palisades Tahoe Compact Snow Card (Click / Center opens 5-Day Snow Modal)
+        // Palisades Tahoe Compact Snow Card (Click / Center opens Snow Detail Modal)
         var focused by remember { mutableStateOf(false) }
         Column(
             modifier = Modifier
@@ -268,10 +320,32 @@ fun WeatherStack(
                 .clip(RoundedCornerShape(12.dp))
                 .background(if (focused) Color(0x881C2432) else TvPalette.GlassBg)
                 .border(
-                    BorderStroke(1.dp, if (focused) Color(0x99FFFFFF) else TvPalette.GlassBorder),
+                    BorderStroke(1.dp, if (focused) Color(0xCCFFFFFF) else TvPalette.GlassBorder),
                     RoundedCornerShape(12.dp)
                 )
+                .focusRequester(palisadesFocusRequester)
                 .onFocusChanged { focused = it.isFocused }
+                .onPreviewKeyEvent { event ->
+                    if (event.type == KeyEventType.KeyDown) {
+                        when (event.key) {
+                            Key.DirectionUp -> {
+                                runCatching { sfFocusRequester.requestFocus() }
+                                true
+                            }
+                            Key.DirectionDown -> {
+                                onMoveDownFromPalisades()
+                                true
+                            }
+                            Key.DirectionLeft -> {
+                                onMoveLeftFromWeather()
+                                true
+                            }
+                            else -> false
+                        }
+                    } else {
+                        false
+                    }
+                }
                 .focusable()
                 .clickable(onClick = onPalisadesClick)
                 .padding(horizontal = 12.dp, vertical = 9.dp),
