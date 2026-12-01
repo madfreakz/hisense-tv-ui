@@ -84,6 +84,8 @@ private val PIXEL_SHIFT_STEPS = listOf(
     3 to -2
 )
 
+private const val BACKDROP_ROTATION_INTERVAL_MS = 30_000L
+
 @Composable
 fun LauncherScreen() {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -167,7 +169,7 @@ private fun LauncherCanvas() {
 
     fun rotateBackdropIfNeeded(force: Boolean) {
         val now = System.currentTimeMillis()
-        if (force || activeBackdrop == null || (now - lastBackdropSwitchMs) >= 15 * 60 * 1000L) {
+        if (force || activeBackdrop == null || (now - lastBackdropSwitchMs) >= BACKDROP_ROTATION_INTERVAL_MS) {
             val season = SeasonalBackdropDeck.seasonForCalendar()
             activeBackdrop = backdropDeck.next(season)
             lastBackdropSwitchMs = now
@@ -206,13 +208,23 @@ private fun LauncherCanvas() {
         }
     }
 
-    // Periodic clock, solar luminance, and subtle pixel shift
+    // Periodic clock and solar luminance tick
     LaunchedEffect(Unit) {
         while (true) {
             delay(15_000L)
             val now = System.currentTimeMillis()
             clockEpochMs = now
             solarPhase = SolarPhaseCalculator.currentPhase(now)
+        }
+    }
+
+    // Continuous 30-second backdrop rotation loop (SeasonalBackdropDeck reshuffles indefinitely)
+    LaunchedEffect(Unit) {
+        while (true) {
+            val elapsed = System.currentTimeMillis() - lastBackdropSwitchMs
+            val waitMs = (BACKDROP_ROTATION_INTERVAL_MS - elapsed)
+                .coerceIn(1_000L, BACKDROP_ROTATION_INTERVAL_MS)
+            delay(waitMs)
             rotateBackdropIfNeeded(force = false)
         }
     }

@@ -102,7 +102,7 @@ Interactive reference mockup: `mockup/index.html`
 - **Automatic Seasonal Selection:**
   - **Winter (`Nov 1` through `Apr 30`, months `11, 12, 1, 2, 3, 4`):** Shuffles all **26** backdrops (`16` Ski + `10` San Francisco).
   - **Non-Winter (`May 1` through `Oct 31`, months `5` through `10`):** Shuffles **10** San Francisco backdrops only.
-- **Rotation Algorithm:** Fisher-Yates shuffle-without-repeat deck persisted across cycles, guarding against back-to-back repeats across deck boundaries (`deck[0] != lastShownId`). Cross-fades automatically every 15 minutes (`30s` in interactive mockup preview) and advances cleanly on TV wake if >15 minutes have elapsed. No manual backdrop control appears anywhere on the TV UI.
+- **Rotation Algorithm:** Fisher-Yates shuffle-without-repeat deck persisted across cycles, guarding against back-to-back repeats across deck boundaries (`deck[0] != lastShownId`). Cross-fades automatically every 30 seconds on a continuous loop and advances cleanly on TV wake if >=30 seconds have elapsed. No manual backdrop control appears anywhere on the TV UI.
 
 ### 4.5 Auto Sunset Luminance
 - Computes local solar phase (`Day`, `Sunset`, `Night`) for San Francisco (`37.7749, -122.4194`) using local date and time without external location permissions:
