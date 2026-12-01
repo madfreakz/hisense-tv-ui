@@ -2337,11 +2337,29 @@
       /* ===========================
          10. INIT
          =========================== */
-      setTvSize(75);
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('fullscreen') === '1') {
+        state.fullscreen = true;
+        roomViewport.classList.add('is-fullscreen');
+        tvFrame.style.transition = 'none';
+        resizeCanvas();
+        tvFrame.offsetHeight;
+        tvFrame.style.transition = '';
+      } else {
+        setTvSize(75);
+      }
       setSolarPhase(state.solarPhase, false);
       renderApps();
       renderAllApps();
       setSeason(state.season, false);
+      const forcedId = urlParams.get('backdrop');
+      if (forcedId) {
+        const match = [...SKI_BACKDROPS, ...SF_BACKDROPS].find(b => b.id === forcedId);
+        if (match) {
+          state.currentBackdrop = match;
+          renderBackdropItem(match);
+        }
+      }
       updateClock();
       setInterval(updateClock, 15000);
       setInterval(tickSpotify, 1000);

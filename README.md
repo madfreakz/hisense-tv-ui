@@ -2,6 +2,9 @@
 
 A minimal, zero-clutter native **Kotlin + Jetpack Compose for TV** (`androidx.tv:tv-material`) home launcher designed for a 75" **Hisense 75U6N** Mini-LED Google TV (`2 GB RAM`, MediaTek `MT9603`), scalable across 55" through 85" 16:9 TVs.
 
+![Hisense 75U6N Living-Room TV Launcher Preview](docs/screenshots/launcher-preview.jpg)
+*Home screen at night with Auto Sunset Luminance, live Celsius Open-Meteo forecasts for San Francisco and Palisades Tahoe, passive Spotify Now Playing, and the 6-app Mid Band.*
+
 ---
 
 ## Key Features
@@ -78,6 +81,7 @@ Output APK: `android/app/build/outputs/apk/debug/app-debug.apk`
 ```text
 assets/backdrops/        # 26 master 1920x1080 JPEG backdrops (sf/ and ski/)
 docs/design-spec.md      # Hardware targets, UI grid, and system architecture
+docs/screenshots/        # README sample screenshot
 mockup/index.html        # Interactive 16:9 Chrome prototype with scale switcher
 mockup/gallery.html      # 26-image contact sheet of all active backdrops
 scripts/sync-backdrops.sh
