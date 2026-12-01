@@ -1,0 +1,2349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hisense 75U6N · Living Room UI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #07090d;
+      --text-primary: rgba(255, 255, 255, 0.96);
+      --text-secondary: rgba(255, 255, 255, 0.74);
+      --text-muted: rgba(255, 255, 255, 0.50);
+      --glass-bg: rgba(18, 22, 30, 0.36);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      --glass-shadow: 0 24px 60px rgba(0, 0, 0, 0.30);
+      --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #090b0f;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* ===========================
+       TO-SCALE LIVING ROOM VIEWPORT
+       =========================== */
+    .room-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(ellipse at 50% 34%, #20252f 0%, #12151c 56%, #090b0f 100%);
+      overflow: hidden;
+    }
+
+    .room-viewport.is-fullscreen {
+      background: #05070b;
+    }
+
+    .room-scene {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Physical Hisense 75U6N Bezel */
+    .tv-frame {
+      position: relative;
+      padding: 5px;
+      border-radius: 5px;
+      background: linear-gradient(180deg, #272b33 0%, #121419 100%);
+      box-shadow:
+        0 38px 96px rgba(0, 0, 0, 0.78),
+        0 0 0 1px rgba(255, 255, 255, 0.08),
+        0 18px 60px rgba(56, 189, 248, 0.06);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), height 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .room-viewport.is-fullscreen .tv-frame {
+      padding: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .tv-chin-led {
+      position: absolute;
+      bottom: 1px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 12px;
+      height: 2px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .room-viewport.is-fullscreen .tv-chin-led {
+      display: none;
+    }
+
+    .tv-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #07090d;
+      border-radius: 2px;
+    }
+
+    .room-viewport.is-fullscreen .tv-screen {
+      border-radius: 0;
+    }
+
+    /* 84-Inch Walnut Credenza (physical scale anchor) */
+    .credenza {
+      position: relative;
+      margin-top: 22px;
+      border-radius: 4px 4px 2px 2px;
+      background: linear-gradient(180deg, #4b3526 0%, #37261b 16%, #2b1d14 100%);
+      box-shadow:
+        0 26px 52px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(255, 224, 194, 0.16);
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      padding: 4px 6px;
+      gap: 4px;
+    }
+
+    .credenza-bay {
+      flex: 1;
+      border-radius: 2px;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.22) 0px,
+        rgba(0, 0, 0, 0.22) 3px,
+        rgba(255, 215, 180, 0.03) 3px,
+        rgba(255, 215, 180, 0.03) 7px
+      );
+      border: 1px solid rgba(0, 0, 0, 0.35);
+    }
+
+    .credenza-legs {
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      bottom: -14px;
+      height: 14px;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .credenza-leg {
+      width: 8px;
+      height: 14px;
+      background: #14161a;
+      border-radius: 0 0 2px 2px;
+    }
+
+    .room-viewport.is-fullscreen .credenza {
+      display: none;
+    }
+
+    /* External Living-Room Comparison Bar (below credenza, outside TV) */
+    .preview-bar {
+      margin-top: 28px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(18, 22, 30, 0.78);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      z-index: 60;
+    }
+
+    .room-viewport.is-fullscreen .preview-bar {
+      display: none;
+    }
+
+    .preview-group {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .preview-sep {
+      width: 1px;
+      height: 18px;
+      background: rgba(255, 255, 255, 0.14);
+      margin: 0 4px;
+    }
+
+    .preview-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.72);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .preview-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .preview-btn.active {
+      background: rgba(255, 255, 255, 0.92);
+      color: #0f172a;
+    }
+
+    .scale-caption {
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.56);
+      padding: 0 8px 0 4px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ===========================
+       TRUE 1920x1080 TV CANVAS (960dp x 540dp @ 2x)
+       =========================== */
+    .tv-stage {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      transform-origin: top left;
+      overflow: hidden;
+      background: var(--bg-base);
+    }
+
+    /* ===========================
+       BACKDROP ENGINE + AUTO SUNSET LUMINANCE
+       =========================== */
+    .backdrop-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      transition: filter 1.2s ease;
+    }
+
+    .tv-stage.solar-day .backdrop-layer {
+      filter: brightness(1.02) saturate(1.04);
+    }
+
+    .tv-stage.solar-sunset .backdrop-layer {
+      filter: brightness(0.88) saturate(1.08) sepia(0.08);
+    }
+
+    .tv-stage.solar-night .backdrop-layer {
+      filter: brightness(0.70) contrast(1.05);
+    }
+
+    .photo-backdrop {
+      position: absolute;
+      inset: -3%;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transform: scale(1.03);
+      transition: opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, opacity;
+      animation: kenBurns 44s ease-in-out infinite alternate;
+    }
+
+    .photo-backdrop.active {
+      opacity: 1;
+    }
+
+    @keyframes kenBurns {
+      0% { transform: scale(1.02) translate3d(0%, 0%, 0); }
+      100% { transform: scale(1.08) translate3d(-1.2%, -0.8%, 0); }
+    }
+
+    .atmosphere-canvas {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .atmosphere-canvas.active {
+      opacity: 1;
+    }
+
+    .atmo-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(140px);
+      opacity: 0.78;
+      will-change: transform;
+      animation: drift 28s ease-in-out infinite alternate;
+    }
+
+    .atmo-orb.orb-1 { width: 1200px; height: 1200px; top: -480px; left: -220px; }
+    .atmo-orb.orb-2 { width: 1050px; height: 1050px; bottom: -420px; right: -180px; animation-duration: 34s; animation-delay: -9s; }
+    .atmo-orb.orb-3 { width: 840px; height: 840px; top: 200px; left: 620px; opacity: 0.45; animation-duration: 24s; animation-delay: -4s; }
+
+    @keyframes drift {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(60px, -30px, 0) scale(1.07); }
+    }
+
+    .alpine-svg-fallback {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      pointer-events: none;
+    }
+
+    .alpine-svg-fallback.visible {
+      opacity: 1;
+    }
+
+    /* Scrim adapts subtly to Solar Phase */
+    .scrim-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg,
+          rgba(6, 9, 14, 0.34) 0%,
+          rgba(6, 9, 14, 0.06) 28%,
+          rgba(6, 9, 14, 0.05) 56%,
+          rgba(6, 9, 14, 0.56) 84%,
+          rgba(5, 7, 11, 0.82) 100%);
+      transition: background 1.2s ease;
+    }
+
+    .tv-stage.solar-sunset .scrim-overlay {
+      background:
+        linear-gradient(180deg,
+          rgba(16, 10, 14, 0.38) 0%,
+          rgba(28, 14, 12, 0.08) 32%,
+          rgba(12, 10, 16, 0.14) 58%,
+          rgba(6, 8, 12, 0.64) 84%,
+          rgba(4, 6, 10, 0.86) 100%);
+    }
+
+    .tv-stage.solar-night .scrim-overlay {
+      background:
+        linear-gradient(180deg,
+          rgba(4, 6, 10, 0.50) 0%,
+          rgba(4, 6, 10, 0.18) 32%,
+          rgba(4, 6, 10, 0.16) 58%,
+          rgba(4, 6, 10, 0.68) 84%,
+          rgba(3, 5, 8, 0.90) 100%);
+    }
+
+    /* ===========================
+       FOREGROUND HUD (1920x1080 + Subtle Pixel Shift)
+       =========================== */
+    .hud {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      padding: 52px 72px 136px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      grid-template-rows: auto 1fr auto;
+      column-gap: 44px;
+      row-gap: 28px;
+      grid-template-areas:
+        "clock   weather"
+        "spotify weather"
+        "apps    apps";
+      transition: transform 2.4s ease-in-out;
+    }
+
+    .clock-block,
+    .weather-stack {
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .tv-stage.drawer-open .clock-block,
+    .tv-stage.drawer-open .weather-stack,
+    .tv-stage.modal-open .hud {
+      opacity: 0.18;
+      transform: translateY(10px);
+    }
+
+    /* ===========================
+       TOP-LEFT CLOCK
+       =========================== */
+    .clock-block {
+      grid-area: clock;
+      align-self: start;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 4px;
+    }
+
+    .clock-time-row {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .clock-digits {
+      font-size: 132px;
+      font-weight: 200;
+      letter-spacing: -0.045em;
+      line-height: 0.92;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 6px 34px rgba(0, 0, 0, 0.36);
+    }
+
+    .clock-period {
+      font-size: 26px;
+      font-weight: 300;
+      letter-spacing: 0.04em;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .clock-meta {
+      font-size: 22px;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      color: rgba(255, 255, 255, 0.85);
+      padding-left: 5px;
+      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    /* ===========================
+       TOP-RIGHT APPLE WEATHER + PALISADES TAHOE (CELSIUS)
+       =========================== */
+    .weather-stack {
+      grid-area: weather;
+      align-self: start;
+      justify-self: end;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 16px;
+      width: 448px;
+    }
+
+    .liquid-glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(44px) saturate(165%);
+      -webkit-backdrop-filter: blur(44px) saturate(165%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), var(--glass-sheen);
+    }
+
+    .weather-card {
+      width: 100%;
+      border-radius: 30px;
+      padding: 24px 26px;
+    }
+
+    .weather-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .weather-city {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+
+    .weather-temp-row {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .weather-temp-main {
+      font-size: 54px;
+      font-weight: 300;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .weather-condition {
+      font-size: 17px;
+      font-weight: 400;
+      color: var(--text-secondary);
+    }
+
+    .weather-top-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      padding-top: 2px;
+    }
+
+    .weather-hilo {
+      font-size: 15px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+    }
+
+    .weather-outlook {
+      margin-top: 12px;
+      font-size: 14.5px;
+      font-weight: 400;
+      line-height: 1.38;
+      color: rgba(255, 255, 255, 0.80);
+    }
+
+    .hourly-strip {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-top: 16px;
+      padding: 15px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.11);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.11);
+    }
+
+    .hour-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hour-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .hour-temp {
+      font-size: 16px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    .weekly-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .week-row {
+      display: grid;
+      grid-template-columns: 44px 26px 34px 1fr 34px;
+      align-items: center;
+      gap: 12px;
+      height: 24px;
+    }
+
+    .week-day {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .week-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .week-low {
+      font-size: 15px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    .week-bar-track {
+      position: relative;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.13);
+      overflow: hidden;
+    }
+
+    .week-bar-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #60a5fa 0%, #fbbf24 65%, #f59e0b 100%);
+    }
+
+    .week-high {
+      font-size: 15px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      text-align: right;
+    }
+
+    /* Palisades Tahoe Compact Card (Click or press P for 5-Day Breakdown) */
+    .palisades-card {
+      width: 100%;
+      border-radius: 24px;
+      padding: 18px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .palisades-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.26);
+    }
+
+    .palisades-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .palisades-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 16.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .palisades-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .palisades-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 14px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    .palisades-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #38bdf8;
+    }
+
+    .palisades-dot.groomed { background: #4ade80; }
+    .palisades-dot.storm { background: #60a5fa; }
+
+    .palisades-chevron {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.48);
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+
+    .palisades-card:hover .palisades-chevron {
+      color: rgba(255, 255, 255, 0.90);
+      transform: translateX(2px);
+    }
+
+    .palisades-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.10);
+    }
+
+    .snow-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .snow-stat-label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .snow-stat-val {
+      font-size: 22px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    /* ===========================
+       SPOTIFY NOW PLAYING (AUTO-HIDE + AMBIENT ALBUM TINT)
+       =========================== */
+    .spotify-card {
+      grid-area: spotify;
+      align-self: end;
+      justify-self: start;
+      width: 504px;
+      padding: 18px 22px 18px 18px;
+      border-radius: 26px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      background: linear-gradient(135deg, rgba(46, 35, 24, 0.56) 0%, rgba(16, 26, 24, 0.50) 100%);
+      backdrop-filter: blur(44px) saturate(165%);
+      -webkit-backdrop-filter: blur(44px) saturate(165%);
+      border: 1px solid rgba(224, 162, 92, 0.26);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.34), 0 0 42px rgba(217, 152, 82, 0.12), inset 0 1px 0 rgba(255, 232, 200, 0.20);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .spotify-card.hidden {
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+    }
+
+    .album-art-wrap {
+      position: relative;
+      width: 108px;
+      height: 108px;
+      border-radius: 16px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #1b4332 0%, #0f172a 55%, #b45309 100%);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.44);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .album-art-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .spotify-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 98px;
+    }
+
+    .spotify-head-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .spotify-titles {
+      min-width: 0;
+    }
+
+    .spotify-track {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .spotify-artist {
+      margin-top: 5px;
+      font-size: 15.5px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .spotify-badge {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 2px;
+    }
+
+    .spotify-progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .spotify-bar-track {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+    }
+
+    .spotify-bar-fill {
+      height: 100%;
+      width: 30%;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.94);
+      transition: width 0.6s linear;
+    }
+
+    .spotify-times {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+    }
+
+    /* ===========================
+       MID BAND: 6 FULL TILES
+       =========================== */
+    .tv-stage.is-idle .dock-row {
+      opacity: 0;
+      transform: translateY(22px);
+      pointer-events: none;
+    }
+
+    .dock-row {
+      grid-area: apps;
+      align-self: center;
+      justify-self: stretch;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 22px;
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .app-tile {
+      position: relative;
+      height: 106px;
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(18, 22, 30, 0.44);
+      backdrop-filter: blur(36px) saturate(150%);
+      -webkit-backdrop-filter: blur(36px) saturate(150%);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: rgba(255, 255, 255, 0.86);
+      outline: none;
+      transition:
+        transform 0.26s cubic-bezier(0.2, 0.9, 0.2, 1),
+        background 0.24s ease,
+        border-color 0.24s ease,
+        box-shadow 0.26s ease,
+        color 0.2s ease;
+    }
+
+    .app-tile svg {
+      transform: scale(1.12);
+      transition: transform 0.24s ease;
+    }
+
+    .app-tile .brand-accent { fill: currentColor; transition: fill 0.22s ease, stroke 0.22s ease; }
+    .app-tile .brand-accent-stroke { stroke: currentColor; transition: stroke 0.22s ease; }
+    .app-tile .brand-ink { fill: currentColor; transition: fill 0.22s ease; }
+    .app-tile .brand-cutout { fill: rgba(18, 22, 30, 0.82); transition: fill 0.22s ease; }
+
+    .app-tile.focused {
+      transform: scale(1.07) translateY(-5px);
+      background: rgba(255, 255, 255, 0.95);
+      border-color: rgba(255, 255, 255, 1);
+      color: #0f172a;
+      box-shadow: 0 28px 54px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+
+    .app-tile.focused .brand-cutout { fill: #ffffff; }
+    .app-tile[data-app="netflix"].focused .brand-accent { fill: #E50914; }
+    .app-tile[data-app="youtube"].focused .brand-accent { fill: #FF0000; }
+    .app-tile[data-app="youtube"].focused .brand-ink { fill: #0F0F0F; }
+    .app-tile[data-app="stremio"].focused .brand-accent { fill: #7B5BF5; }
+    .app-tile[data-app="stremio"].focused .brand-ink { fill: #111827; }
+    .app-tile[data-app="prime"].focused .brand-accent-stroke { stroke: #00A8E1; }
+    .app-tile[data-app="prime"].focused .brand-ink { fill: #0F172A; }
+    .app-tile[data-app="spotify"].focused .brand-accent { fill: #1DB954; }
+    .app-tile[data-app="spotify"].focused .brand-ink { fill: #111827; }
+    .app-tile[data-app="lesmills"].focused .brand-accent { fill: #F97316; }
+    .app-tile[data-app="lesmills"].focused .brand-ink { fill: #0F172A; }
+
+    /* ===========================
+       WHISPER TOP UTILITY HANDLE & DRAWER
+       =========================== */
+    .utility-handle {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      padding: 8px 18px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      opacity: 0.34;
+      transition: opacity 0.25s ease;
+    }
+
+    .utility-handle-bar {
+      display: block;
+      width: 48px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88);
+    }
+
+    .utility-handle:hover { opacity: 0.85; }
+    .tv-stage.drawer-open .utility-handle,
+    .tv-stage.is-idle .utility-handle,
+    .tv-stage.modal-open .utility-handle {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .utility-drawer {
+      position: absolute;
+      top: 34px;
+      left: 50%;
+      transform: translate(-50%, -140%);
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 24px;
+      background: rgba(18, 22, 30, 0.74);
+      backdrop-filter: blur(44px) saturate(170%);
+      -webkit-backdrop-filter: blur(44px) saturate(170%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.32s cubic-bezier(0.2, 0.9, 0.2, 1), opacity 0.24s ease;
+    }
+
+    .tv-stage.drawer-open .utility-drawer {
+      transform: translate(-50%, 0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .util-btn {
+      padding: 11px 18px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.78);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .util-btn.focused {
+      background: rgba(255, 255, 255, 0.94);
+      color: #0f172a;
+    }
+
+    /* ===========================
+       MODALS: PALISADES 5-DAY SNOW & ALL APPS GRID
+       =========================== */
+    .tv-modal-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 45;
+      background: rgba(5, 7, 11, 0.52);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .tv-modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .palisades-modal {
+      width: 620px;
+      border-radius: 32px;
+      padding: 32px 36px;
+      background: rgba(18, 23, 32, 0.78);
+      backdrop-filter: blur(50px) saturate(170%);
+      -webkit-backdrop-filter: blur(50px) saturate(170%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 36px 90px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+      transform: scale(0.96);
+      transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.2, 1);
+    }
+
+    .tv-modal-backdrop.open .palisades-modal {
+      transform: scale(1);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .modal-title {
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .modal-badge {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(125, 211, 252, 0.30);
+      color: #bae6fd;
+      font-size: 14px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .snow-5day-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .snow-5day-row {
+      display: grid;
+      grid-template-columns: 74px 28px 1fr 64px;
+      align-items: center;
+      gap: 16px;
+      height: 36px;
+    }
+
+    .snow-day-name {
+      font-size: 17px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .snow-bar-track {
+      position: relative;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.10);
+      overflow: hidden;
+    }
+
+    .snow-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8 0%, #bae6fd 100%);
+      transition: width 0.4s ease;
+    }
+
+    .snow-day-val {
+      font-size: 18px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      color: var(--text-primary);
+    }
+
+    /* Frosted All Apps Modal Grid */
+    .all-apps-modal {
+      width: 980px;
+      border-radius: 32px;
+      padding: 34px 38px;
+      background: rgba(18, 22, 30, 0.78);
+      backdrop-filter: blur(50px) saturate(170%);
+      -webkit-backdrop-filter: blur(50px) saturate(170%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 36px 90px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+      transform: scale(0.96);
+      transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.2, 1);
+    }
+
+    .tv-modal-backdrop.open .all-apps-modal {
+      transform: scale(1);
+    }
+
+    .all-apps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .all-app-cell {
+      height: 86px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(255, 255, 255, 0.88);
+      font-family: var(--font-sans);
+      font-size: 17px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .all-app-cell.focused {
+      transform: scale(1.05);
+      background: rgba(255, 255, 255, 0.95);
+      color: #0f172a;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.38);
+    }
+
+    /* ===========================
+       TRANSIENT TOAST & SHORTCUTS
+       =========================== */
+    .toast {
+      position: absolute;
+      top: 40px;
+      left: 50%;
+      transform: translate(-50%, -14px);
+      z-index: 55;
+      padding: 12px 24px;
+      border-radius: 999px;
+      background: rgba(18, 22, 30, 0.82);
+      backdrop-filter: blur(36px) saturate(160%);
+      -webkit-backdrop-filter: blur(36px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42);
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-primary);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease, transform 0.24s ease;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .shortcut-overlay {
+      position: absolute;
+      bottom: 42px;
+      right: 72px;
+      z-index: 40;
+      padding: 16px 22px;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .shortcut-overlay.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .shortcut-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .shortcut-key {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div id="roomViewport" class="room-viewport">
+    <div class="room-scene">
+      <div id="tvFrame" class="tv-frame">
+        <div id="tvScreen" class="tv-screen">
+          <div id="stage" class="tv-stage solar-night">
+            <!-- BACKDROP ENGINE -->
+            <div class="backdrop-layer">
+              <div id="photoLayerA" class="photo-backdrop"></div>
+              <div id="photoLayerB" class="photo-backdrop"></div>
+
+              <div id="atmoCanvas" class="atmosphere-canvas">
+                <div id="orb1" class="atmo-orb orb-1"></div>
+                <div id="orb2" class="atmo-orb orb-2"></div>
+                <div id="orb3" class="atmo-orb orb-3"></div>
+              </div>
+
+              <svg id="alpineFallback" class="alpine-svg-fallback" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <defs>
+                  <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#0b1526" />
+                    <stop offset="48%" stop-color="#1b2d48" />
+                    <stop offset="82%" stop-color="#3a4c6a" />
+                    <stop offset="100%" stop-color="#0a0e16" />
+                  </linearGradient>
+                  <linearGradient id="ridgeLight" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#dbeafe" stop-opacity="0.34" />
+                    <stop offset="100%" stop-color="#1e293b" stop-opacity="0.92" />
+                  </linearGradient>
+                </defs>
+                <rect width="1920" height="1080" fill="url(#skyGrad)" />
+                <path d="M0,780 L260,590 L470,660 L760,440 L1020,585 L1290,390 L1580,550 L1780,470 L1920,560 L1920,1080 L0,1080 Z" fill="url(#ridgeLight)" opacity="0.58" />
+                <path d="M0,840 L190,710 L420,760 L640,560 L890,700 L1140,520 L1410,670 L1690,540 L1920,680 L1920,1080 L0,1080 Z" fill="#111827" opacity="0.78" />
+                <path d="M0,920 L310,810 L580,860 L920,740 L1240,850 L1560,760 L1920,860 L1920,1080 L0,1080 Z" fill="#070a10" opacity="0.94" />
+              </svg>
+            </div>
+
+            <div class="scrim-overlay"></div>
+
+            <!-- WHISPER TOP UTILITY HANDLE -->
+            <button id="utilityHandle" class="utility-handle" aria-label="Open Utilities" title="Utilities (Up Arrow)">
+              <span class="utility-handle-bar"></span>
+            </button>
+
+            <!-- HIDDEN UTILITY DRAWER (ArrowUp) -->
+            <div id="utilityDrawer" class="utility-drawer" role="toolbar" aria-label="TV Utilities">
+              <button class="util-btn" data-action="all-apps">All Apps</button>
+              <button class="util-btn" data-action="HDMI 1">HDMI 1</button>
+              <button class="util-btn" data-action="HDMI 2">HDMI 2</button>
+              <button class="util-btn" data-action="Bluetooth Audio">Bluetooth Audio</button>
+              <button class="util-btn" data-action="TV Settings">TV Settings</button>
+            </div>
+
+            <!-- TRANSIENT TOAST -->
+            <div id="toast" class="toast"></div>
+
+            <!-- OPTIONAL SHORTCUT OVERLAY (Hidden by default; press ?) -->
+            <div id="shortcutOverlay" class="shortcut-overlay liquid-glass">
+              <div class="shortcut-row"><span class="shortcut-key">← / →</span><span>Navigate apps</span></div>
+              <div class="shortcut-row"><span class="shortcut-key">↑ / ↓</span><span>Utility drawer</span></div>
+              <div class="shortcut-row"><span class="shortcut-key">P</span><span>5-Day snow breakdown</span></div>
+              <div class="shortcut-row"><span class="shortcut-key">A</span><span>All Apps modal</span></div>
+              <div class="shortcut-row"><span class="shortcut-key">L</span><span>Auto light (Day/Sunset/Night)</span></div>
+              <div class="shortcut-row"><span class="shortcut-key">S</span><span>Spotify playing / silent</span></div>
+              <div class="shortcut-row"><span class="shortcut-key">I</span><span>Ambient idle mode</span></div>
+              <div class="shortcut-row"><span class="shortcut-key">V</span><span>Toggle living-room / fullscreen</span></div>
+            </div>
+
+            <!-- FOREGROUND HUD (1920x1080) -->
+            <main id="hudLayer" class="hud">
+              <section class="clock-block" aria-label="Clock and Location">
+                <div class="clock-time-row">
+                  <span id="clockDigits" class="clock-digits">9:42</span>
+                  <span id="clockPeriod" class="clock-period">PM</span>
+                </div>
+                <div id="clockMeta" class="clock-meta">Monday, November 30 · San Francisco</div>
+              </section>
+
+              <section class="weather-stack" aria-label="Weather and Palisades Snow">
+                <div class="weather-card liquid-glass">
+                  <div class="weather-top">
+                    <div>
+                      <div class="weather-city">San Francisco</div>
+                      <div class="weather-temp-row">
+                        <span id="sfTemp" class="weather-temp-main">13°</span>
+                        <span id="sfCond" class="weather-condition">Mostly Clear</span>
+                      </div>
+                    </div>
+                    <div class="weather-top-right">
+                      <div id="sfCurrentIcon"></div>
+                      <div id="sfHiLo" class="weather-hilo">H:17°  L:9°</div>
+                    </div>
+                  </div>
+
+                  <div id="sfOutlook" class="weather-outlook">Clear tonight with a light breeze near the bay.</div>
+                  <div id="hourlyStrip" class="hourly-strip"></div>
+                  <div id="weeklyList" class="weekly-list"></div>
+                </div>
+
+                <div id="palisadesCard" class="palisades-card liquid-glass" role="button" tabindex="0" aria-label="Palisades Tahoe 5-day snow breakdown">
+                  <div class="palisades-header">
+                    <div class="palisades-title">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.86)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m8 3 4 8 5-5 5 15H2L8 3z"/>
+                      </svg>
+                      <span>Palisades Tahoe</span>
+                    </div>
+                    <div class="palisades-right">
+                      <div class="palisades-status">
+                        <span id="palisadesDot" class="palisades-dot"></span>
+                        <span id="palisadesNote">Fresh Powder</span>
+                      </div>
+                      <span class="palisades-chevron" aria-hidden="true">›</span>
+                    </div>
+                  </div>
+
+                  <div class="palisades-metrics">
+                    <div class="snow-stat">
+                      <span class="snow-stat-label">24h</span>
+                      <span id="palSnow24" class="snow-stat-val">4"</span>
+                    </div>
+                    <div class="snow-stat">
+                      <span class="snow-stat-label">48h</span>
+                      <span id="palSnow48" class="snow-stat-val">11"</span>
+                    </div>
+                    <div class="snow-stat">
+                      <span class="snow-stat-label">7-Day</span>
+                      <span id="palSnow7d" class="snow-stat-val">18"</span>
+                    </div>
+                    <div class="snow-stat">
+                      <span class="snow-stat-label">Summit</span>
+                      <span id="palTemp" class="snow-stat-val">-4°</span>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <div id="spotifyCard" class="spotify-card" aria-label="Spotify Now Playing">
+                <div class="album-art-wrap">
+                  <img
+                    id="albumArtImg"
+                    class="album-art-img"
+                    src="https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/94/a7/44/94a74465-1fe9-b897-a1ed-99b2e5b3b497/656605149363.jpg/600x600bb.jpg"
+                    alt="Khruangbin Mordechai album art"
+                  />
+                </div>
+
+                <div class="spotify-body">
+                  <div class="spotify-head-row">
+                    <div class="spotify-titles">
+                      <div class="spotify-track">Time (You and I)</div>
+                      <div class="spotify-artist">Khruangbin · Mordechai</div>
+                    </div>
+                    <div class="spotify-badge" title="Spotify">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="12" r="11" fill="#1DB954"/>
+                        <path d="M6.9 9.5C10.4 8.4 14.7 8.6 17.6 10.3" stroke="#08130C" stroke-width="1.8" stroke-linecap="round"/>
+                        <path d="M7.6 12.6C10.5 11.7 13.9 11.9 16.4 13.4" stroke="#08130C" stroke-width="1.65" stroke-linecap="round"/>
+                        <path d="M8.3 15.6C10.6 14.9 13.2 15.1 15.2 16.2" stroke="#08130C" stroke-width="1.5" stroke-linecap="round"/>
+                      </svg>
+                    </div>
+                  </div>
+
+                  <div class="spotify-progress-wrap">
+                    <div class="spotify-bar-track">
+                      <div id="spotifyBarFill" class="spotify-bar-fill"></div>
+                    </div>
+                    <div class="spotify-times">
+                      <span id="spotifyElapsed">1:42</span>
+                      <span id="spotifyRemaining">-4:00</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="dockRow" class="dock-row" role="listbox" aria-label="Apps"></div>
+            </main>
+
+            <!-- EXPANDABLE PALISADES 5-DAY SNOW BREAKDOWN ONLY -->
+            <div id="palisadesModalBackdrop" class="tv-modal-backdrop" aria-hidden="true">
+              <div class="palisades-modal" role="dialog" aria-label="Palisades Tahoe 5-Day Snow">
+                <div class="modal-head">
+                  <div class="modal-title">Palisades Tahoe · 5-Day Snow</div>
+                  <div id="palModalTotal" class="modal-badge">18" Total</div>
+                </div>
+                <div id="snow5DayList" class="snow-5day-list"></div>
+              </div>
+            </div>
+
+            <!-- FROSTED ALL APPS MODAL GRID -->
+            <div id="allAppsModalBackdrop" class="tv-modal-backdrop" aria-hidden="true">
+              <div class="all-apps-modal" role="dialog" aria-label="All Apps">
+                <div class="modal-head">
+                  <div class="modal-title">All Apps</div>
+                </div>
+                <div id="allAppsGrid" class="all-apps-grid"></div>
+              </div>
+            </div>
+          </div>
+          <div class="tv-chin-led"></div>
+        </div>
+      </div>
+
+      <!-- 84" WALNUT MEDIA CONSOLE -->
+      <div id="credenza" class="credenza" aria-hidden="true">
+        <div class="credenza-bay"></div>
+        <div class="credenza-bay"></div>
+        <div class="credenza-bay"></div>
+        <div class="credenza-bay"></div>
+        <div class="credenza-legs">
+          <div class="credenza-leg"></div>
+          <div class="credenza-leg"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXTERNAL LIVING-ROOM SCALE & FEATURE TEST BAR (Outside TV) -->
+    <div id="previewBar" class="preview-bar" role="toolbar" aria-label="Scale and Feature Preview">
+      <div class="preview-group">
+        <button class="preview-btn size-btn" data-size="55">55"</button>
+        <button class="preview-btn size-btn" data-size="65">65"</button>
+        <button class="preview-btn size-btn active" data-size="75">75" (75U6N)</button>
+        <button class="preview-btn size-btn" data-size="85">85"</button>
+      </div>
+      <span id="scaleCaption" class="scale-caption">65.9" × 37.8" · 84" Console</span>
+      <span class="preview-sep"></span>
+      <div class="preview-group">
+        <button id="btnFullscreen" class="preview-btn">Fullscreen (V)</button>
+        <button id="btnSolar" class="preview-btn">Light: Night (L)</button>
+        <button id="btnSnow5" class="preview-btn">5-Day Snow (P)</button>
+        <button id="btnAllApps" class="preview-btn">All Apps (A)</button>
+        <button id="btnSpotify" class="preview-btn active">Spotify (S)</button>
+        <button id="btnSeason" class="preview-btn active">Season: Winter (20)</button>
+        <button id="btnNextScene" class="preview-btn">Next Auto Scene</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const roomViewport = document.getElementById('roomViewport');
+      const tvFrame = document.getElementById('tvFrame');
+      const credenza = document.getElementById('credenza');
+      const scaleCaption = document.getElementById('scaleCaption');
+      const sizeBtns = Array.from(document.querySelectorAll('.size-btn'));
+      const btnFullscreen = document.getElementById('btnFullscreen');
+      const btnSolar = document.getElementById('btnSolar');
+      const btnSnow5 = document.getElementById('btnSnow5');
+      const btnAllApps = document.getElementById('btnAllApps');
+      const btnSpotify = document.getElementById('btnSpotify');
+      const btnSeason = document.getElementById('btnSeason');
+      const btnNextScene = document.getElementById('btnNextScene');
+
+      const stage = document.getElementById('stage');
+      const hudLayer = document.getElementById('hudLayer');
+      const photoLayerA = document.getElementById('photoLayerA');
+      const photoLayerB = document.getElementById('photoLayerB');
+      const atmoCanvas = document.getElementById('atmoCanvas');
+      const orb1 = document.getElementById('orb1');
+      const orb2 = document.getElementById('orb2');
+      const orb3 = document.getElementById('orb3');
+      const alpineFallback = document.getElementById('alpineFallback');
+      const dockRow = document.getElementById('dockRow');
+      const spotifyCard = document.getElementById('spotifyCard');
+      const albumArtImg = document.getElementById('albumArtImg');
+      const spotifyBarFill = document.getElementById('spotifyBarFill');
+      const spotifyElapsedEl = document.getElementById('spotifyElapsed');
+      const spotifyRemainingEl = document.getElementById('spotifyRemaining');
+      const palisadesCard = document.getElementById('palisadesCard');
+      const palisadesModalBackdrop = document.getElementById('palisadesModalBackdrop');
+      const allAppsModalBackdrop = document.getElementById('allAppsModalBackdrop');
+      const allAppsGrid = document.getElementById('allAppsGrid');
+      const shortcutOverlay = document.getElementById('shortcutOverlay');
+      const utilityHandle = document.getElementById('utilityHandle');
+      const toastEl = document.getElementById('toast');
+      const utilBtns = Array.from(document.querySelectorAll('.util-btn'));
+
+      albumArtImg.addEventListener('error', () => {
+        albumArtImg.style.display = 'none';
+      });
+
+      /* ===========================
+         1. PHYSICAL TO-SCALE TV ENGINE (75U6N DEFAULT)
+         =========================== */
+      const TV_SIZES = {
+        55: { widthIn: 48.5, heightIn: 27.9, label: '48.5" × 27.9" · 84" Console' },
+        65: { widthIn: 57.1, heightIn: 32.8, label: '57.1" × 32.8" · 84" Console' },
+        75: { widthIn: 65.9, heightIn: 37.8, label: '65.9" × 37.8" · 84" Console' },
+        85: { widthIn: 74.6, heightIn: 42.7, label: '74.6" × 42.7" · 84" Console' }
+      };
+
+      const CONSOLE_WIDTH_IN = 84.0;
+      const SOLAR_PHASES = ['day', 'sunset', 'night'];
+
+      function initialSolarPhase() {
+        const hr = new Date().getHours();
+        if (hr >= 6 && hr < 17) return 'day';
+        if (hr >= 17 && hr < 20) return 'sunset';
+        return 'night';
+      }
+
+      function isWinterMonth(monthIndex) {
+        return monthIndex >= 10 || monthIndex <= 3;
+      }
+
+      let state = {
+        tvSize: 75,
+        fullscreen: false,
+        solarPhase: initialSolarPhase(),
+        season: isWinterMonth(new Date().getMonth()) ? 'winter' : 'non-winter',
+        focusedApp: 2,
+        drawerOpen: false,
+        focusedUtil: 0,
+        backdropDeck: [],
+        currentBackdrop: null,
+        activePhotoLayer: 'A',
+        spotifyVisible: true,
+        idle: false,
+        shortcutsVisible: false,
+        snowModalOpen: false,
+        allAppsOpen: false,
+        focusedAllApp: 0,
+        spotifySec: 102,
+        spotifyDuration: 342
+      };
+
+      function resizeCanvas() {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+
+        if (state.fullscreen) {
+          const scale = Math.min(vw / 1920, vh / 1080);
+          const w = Math.round(1920 * scale);
+          const h = Math.round(1080 * scale);
+          tvFrame.style.width = w + 'px';
+          tvFrame.style.height = h + 'px';
+          stage.style.transform = 'scale(' + scale.toFixed(5) + ')';
+        } else {
+          const spec = TV_SIZES[state.tvSize];
+          const maxConsoleW = Math.min(vw * 0.84, 1180);
+          const maxTvH = Math.max(260, vh - 220);
+          const maxConsoleFromH = maxTvH * (CONSOLE_WIDTH_IN / spec.widthIn) * (16 / 9);
+          const consolePx = Math.min(maxConsoleW, maxConsoleFromH);
+          const tvScreenW = consolePx * (spec.widthIn / CONSOLE_WIDTH_IN);
+          const tvScreenH = tvScreenW * (9 / 16);
+          const scale = tvScreenW / 1920;
+
+          tvFrame.style.width = (tvScreenW + 10) + 'px';
+          tvFrame.style.height = (tvScreenH + 10) + 'px';
+          stage.style.transform = 'scale(' + scale.toFixed(5) + ')';
+          credenza.style.width = Math.round(consolePx) + 'px';
+          credenza.style.height = Math.max(46, Math.round(consolePx * 0.088)) + 'px';
+        }
+      }
+
+      function setTvSize(size) {
+        if (!TV_SIZES[size]) return;
+        state.tvSize = size;
+        sizeBtns.forEach(btn => btn.classList.toggle('active', Number(btn.dataset.size) === size));
+        scaleCaption.textContent = TV_SIZES[size].label;
+        resizeCanvas();
+      }
+
+      function toggleFullscreen() {
+        state.fullscreen = !state.fullscreen;
+        roomViewport.classList.toggle('is-fullscreen', state.fullscreen);
+        resizeCanvas();
+      }
+
+      function setSolarPhase(phase, announce) {
+        if (!SOLAR_PHASES.includes(phase)) return;
+        state.solarPhase = phase;
+        SOLAR_PHASES.forEach(p => stage.classList.remove('solar-' + p));
+        stage.classList.add('solar-' + phase);
+        const cap = phase.charAt(0).toUpperCase() + phase.slice(1);
+        btnSolar.textContent = 'Light: ' + cap + ' (L)';
+        if (announce) {
+          showToast('Auto Luminance: ' + cap);
+        }
+      }
+
+      sizeBtns.forEach(btn => {
+        btn.addEventListener('click', () => setTvSize(Number(btn.dataset.size)));
+      });
+      btnFullscreen.addEventListener('click', toggleFullscreen);
+      btnSolar.addEventListener('click', () => {
+        const next = SOLAR_PHASES[(SOLAR_PHASES.indexOf(state.solarPhase) + 1) % SOLAR_PHASES.length];
+        setSolarPhase(next, true);
+      });
+      btnSnow5.addEventListener('click', () => toggleSnowModal());
+      btnAllApps.addEventListener('click', () => toggleAllAppsModal());
+      btnSpotify.addEventListener('click', () => toggleSpotify());
+      btnSeason.addEventListener('click', () => {
+        const nextSeason = state.season === 'winter' ? 'non-winter' : 'winter';
+        setSeason(nextSeason, true);
+      });
+      btnNextScene.addEventListener('click', () => {
+        advanceAutoBackdrop(true);
+        resetAutoBackdropTimer();
+      });
+      window.addEventListener('resize', resizeCanvas);
+
+      /* ===========================
+         2. STRICTLY 6 HOME APPS + ALL APPS LIST
+         =========================== */
+      const APPS = [
+        {
+          id: 'netflix',
+          name: 'Netflix',
+          svg: '<svg viewBox="0 0 132 34" width="118" height="30" aria-hidden="true"><text class="brand-accent" x="66" y="24" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-weight="800" font-size="23" letter-spacing="1.6">NETFLIX</text></svg>'
+        },
+        {
+          id: 'youtube',
+          name: 'YouTube',
+          svg: '<svg viewBox="0 0 144 34" width="130" height="30" aria-hidden="true"><rect class="brand-accent" x="10" y="6" width="32" height="22" rx="6.5"/><polygon class="brand-cutout" points="23,12 23,22 31.5,17"/><text class="brand-ink" x="50" y="23" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-weight="700" font-size="18.5" letter-spacing="-0.5">YouTube</text></svg>'
+        },
+        {
+          id: 'stremio',
+          name: 'Stremio',
+          svg: '<svg viewBox="0 0 136 34" width="124" height="30" aria-hidden="true"><polygon class="brand-accent" points="20,4 33,17 20,30 7,17"/><polygon class="brand-cutout" points="17.5,11.5 17.5,22.5 26,17"/><text class="brand-ink" x="42" y="23" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-weight="600" font-size="18" letter-spacing="-0.2">stremio</text></svg>'
+        },
+        {
+          id: 'prime',
+          name: 'Prime Video',
+          svg: '<svg viewBox="0 0 146 38" width="132" height="34" fill="none" aria-hidden="true"><text class="brand-ink" x="73" y="19" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-weight="700" font-size="16.5" letter-spacing="-0.2">prime video</text><path class="brand-accent-stroke" d="M46 25 C63 32, 86 32, 101 25" stroke-width="2.3" stroke-linecap="round"/><path class="brand-accent-stroke" d="M97.5 24 L102 25 L99.2 29.2" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        },
+        {
+          id: 'spotify',
+          name: 'Spotify',
+          svg: '<svg viewBox="0 0 134 34" width="122" height="30" fill="none" aria-hidden="true"><circle class="brand-accent" cx="22" cy="17" r="11.5"/><path d="M16.5 14.3 C20.2 13.1, 24.8 13.4, 27.9 15.2" stroke="#0b0f17" stroke-width="1.9" stroke-linecap="round"/><path d="M17.3 17.6 C20.4 16.6, 24 16.9, 26.6 18.4" stroke="#0b0f17" stroke-width="1.75" stroke-linecap="round"/><path d="M18 20.8 C20.4 20.1, 23.2 20.3, 25.3 21.4" stroke="#0b0f17" stroke-width="1.6" stroke-linecap="round"/><text class="brand-ink" x="41" y="23" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-weight="700" font-size="18.5" letter-spacing="-0.4">Spotify</text></svg>'
+        },
+        {
+          id: 'lesmills',
+          name: 'Les Mills+',
+          svg: '<svg viewBox="0 0 156 34" width="140" height="30" aria-hidden="true"><text class="brand-ink" x="70" y="22.5" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-weight="700" font-size="16" letter-spacing="2.2">LES MILLS</text><path class="brand-accent" d="M132 10.5 h3 v5 h5 v3 h-5 v5 h-3 v-5 h-5 v-3 h5 z"/></svg>'
+        }
+      ];
+
+      const ALL_APPS = [
+        'Apple TV+',
+        'Disney+',
+        'Downloader',
+        'Google Play Store',
+        'Les Mills+',
+        'Netflix',
+        'Plex',
+        'Prime Video',
+        'Spotify',
+        'Stremio',
+        'Twitch',
+        'YouTube'
+      ];
+
+      /* ===========================
+         3. PRELOADED SEASONAL BACKDROP POOL (20 ASSETS)
+         =========================== */
+      const SKI_BACKDROPS = [
+        { id: 'ski-01', pool: 'ski', label: 'Palisades Tahoe · Shirley Lake Storm', url: '../assets/backdrops/ski/ski-01.jpg' },
+        { id: 'ski-02', pool: 'ski', label: 'Palisades Tahoe · Olympic Valley Peak', url: '../assets/backdrops/ski/ski-02.jpg' },
+        { id: 'ski-03', pool: 'ski', label: 'Alpine Meadows · Summit Ridge', url: '../assets/backdrops/ski/ski-03.jpg' },
+        { id: 'ski-04', pool: 'ski', label: 'Banff Sunshine Village · Standish Mountain', url: '../assets/backdrops/ski/ski-04.jpg' },
+        { id: 'ski-05', pool: 'ski', label: 'Lake Louise · Canadian Rockies', url: '../assets/backdrops/ski/ski-05.jpg' },
+        { id: 'ski-06', pool: 'ski', label: 'Mammoth Mountain · Eastern Sierra', url: '../assets/backdrops/ski/ski-06.jpg' },
+        { id: 'ski-07', pool: 'ski', label: 'Breckenridge · Tenmile Range', url: '../assets/backdrops/ski/ski-07.jpg' },
+        { id: 'ski-08', pool: 'ski', label: 'Vail · Back Bowls & Gore Range', url: '../assets/backdrops/ski/ski-08.jpg' },
+        { id: 'ski-09', pool: 'ski', label: 'Telluride · Mountain Village & San Juans', url: '../assets/backdrops/ski/ski-09.jpg' },
+        { id: 'ski-10', pool: 'ski', label: 'Mt Buller · Victorian Alps, Australia', url: '../assets/backdrops/ski/ski-10.jpg' }
+      ];
+
+      const SF_BACKDROPS = [
+        { id: 'sf-01', pool: 'sf', label: 'San Francisco · Golden Gate Twilight', url: '../assets/backdrops/sf/sf-01.jpg' },
+        { id: 'sf-02', pool: 'sf', label: 'San Francisco · Bay Bridge Blue Hour', url: '../assets/backdrops/sf/sf-02.jpg' },
+        { id: 'sf-03', pool: 'sf', label: 'San Francisco · Palace of Fine Arts Night', url: '../assets/backdrops/sf/sf-03.jpg' },
+        { id: 'sf-04', pool: 'sf', label: 'San Francisco · Powell & Mason Cable Car', url: '../assets/backdrops/sf/sf-04.jpg' },
+        { id: 'sf-05', pool: 'sf', label: 'San Francisco · Twin Peaks Panorama', url: '../assets/backdrops/sf/sf-05.jpg' },
+        { id: 'sf-06', pool: 'sf', label: 'San Francisco · Ferry Building Dusk', url: '../assets/backdrops/sf/sf-06.jpg' },
+        { id: 'sf-07', pool: 'sf', label: 'San Francisco · Pier 14 & Embarcadero Night', url: '../assets/backdrops/sf/sf-07.jpg' },
+        { id: 'sf-08', pool: 'sf', label: 'San Francisco · Telegraph Hill & Transamerica Twilight', url: '../assets/backdrops/sf/sf-08.jpg' },
+        { id: 'sf-09', pool: 'sf', label: 'San Francisco · Financial District Sunset', url: '../assets/backdrops/sf/sf-09.jpg' },
+        { id: 'sf-10', pool: 'sf', label: 'San Francisco · Alamo Square Painted Ladies', url: '../assets/backdrops/sf/sf-10.jpg' }
+      ];
+
+      /* ===========================
+         4. RENDER APPS, MODALS & FOCUS
+         =========================== */
+      function renderApps() {
+        dockRow.innerHTML = '';
+        APPS.forEach((app, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'app-tile' + (idx === state.focusedApp ? ' focused' : '');
+          btn.dataset.app = app.id;
+          btn.setAttribute('aria-label', app.name);
+          btn.innerHTML = app.svg;
+          btn.addEventListener('click', () => {
+            state.focusedApp = idx;
+            updateAppFocus();
+            showToast('Opening ' + app.name + '...');
+          });
+          dockRow.appendChild(btn);
+        });
+      }
+
+      function updateAppFocus() {
+        const tiles = dockRow.querySelectorAll('.app-tile');
+        tiles.forEach((tile, idx) => {
+          tile.classList.toggle('focused', idx === state.focusedApp);
+        });
+      }
+
+      function renderAllApps() {
+        allAppsGrid.innerHTML = '';
+        ALL_APPS.forEach((name, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'all-app-cell' + (idx === state.focusedAllApp ? ' focused' : '');
+          btn.textContent = name;
+          btn.addEventListener('click', () => {
+            state.focusedAllApp = idx;
+            updateAllAppsFocus();
+            toggleAllAppsModal(false);
+            showToast('Opening ' + name + '...');
+          });
+          allAppsGrid.appendChild(btn);
+        });
+      }
+
+      function updateAllAppsFocus() {
+        const cells = allAppsGrid.querySelectorAll('.all-app-cell');
+        cells.forEach((cell, idx) => {
+          cell.classList.toggle('focused', idx === state.focusedAllApp);
+        });
+      }
+
+      function syncModalState() {
+        const open = state.snowModalOpen || state.allAppsOpen;
+        stage.classList.toggle('modal-open', open);
+        palisadesModalBackdrop.classList.toggle('open', state.snowModalOpen);
+        allAppsModalBackdrop.classList.toggle('open', state.allAppsOpen);
+        btnSnow5.classList.toggle('active', state.snowModalOpen);
+        btnAllApps.classList.toggle('active', state.allAppsOpen);
+      }
+
+      function toggleSnowModal(force) {
+        state.snowModalOpen = typeof force === 'boolean' ? force : !state.snowModalOpen;
+        if (state.snowModalOpen) {
+          state.allAppsOpen = false;
+          state.drawerOpen = false;
+          updateDrawerUI();
+        }
+        syncModalState();
+      }
+
+      function toggleAllAppsModal(force) {
+        state.allAppsOpen = typeof force === 'boolean' ? force : !state.allAppsOpen;
+        if (state.allAppsOpen) {
+          state.snowModalOpen = false;
+          state.drawerOpen = false;
+          updateDrawerUI();
+        }
+        syncModalState();
+      }
+
+      function toggleSpotify() {
+        state.spotifyVisible = !state.spotifyVisible;
+        spotifyCard.classList.toggle('hidden', !state.spotifyVisible);
+        btnSpotify.classList.toggle('active', state.spotifyVisible);
+        showToast(state.spotifyVisible ? 'Spotify Playing' : 'Spotify Idle (Hidden)');
+      }
+
+      palisadesCard.addEventListener('click', () => toggleSnowModal(true));
+      palisadesModalBackdrop.addEventListener('click', (e) => {
+        if (e.target === palisadesModalBackdrop) toggleSnowModal(false);
+      });
+      allAppsModalBackdrop.addEventListener('click', (e) => {
+        if (e.target === allAppsModalBackdrop) toggleAllAppsModal(false);
+      });
+
+      /* ===========================
+         5. AUTOMATIC SEASONAL BACKDROP ROTATION
+         =========================== */
+      const BACKDROP_ROTATION_MS = 30000;
+      let autoBackdropTimer = null;
+
+      function getActivePool() {
+        return state.season === 'winter'
+          ? [...SKI_BACKDROPS, ...SF_BACKDROPS]
+          : [...SF_BACKDROPS];
+      }
+
+      function refillBackdropDeck(lastId) {
+        const deck = getActivePool().slice();
+        for (let i = deck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = deck[i];
+          deck[i] = deck[j];
+          deck[j] = tmp;
+        }
+        if (deck.length > 1 && lastId && deck[0].id === lastId) {
+          const first = deck[0];
+          deck[0] = deck[1];
+          deck[1] = first;
+        }
+        state.backdropDeck = deck;
+      }
+
+      function renderBackdropItem(item) {
+        atmoCanvas.classList.remove('active');
+        const nextLayer = state.activePhotoLayer === 'A' ? photoLayerB : photoLayerA;
+        const prevLayer = state.activePhotoLayer === 'A' ? photoLayerA : photoLayerB;
+
+        if (!photoLayerA.classList.contains('active') && !photoLayerB.classList.contains('active')) {
+          alpineFallback.classList.add('visible');
+        }
+
+        const preloader = new Image();
+        preloader.onload = () => {
+          nextLayer.style.backgroundImage = 'url("' + item.url + '")';
+          nextLayer.classList.add('active');
+          prevLayer.classList.remove('active');
+          state.activePhotoLayer = state.activePhotoLayer === 'A' ? 'B' : 'A';
+          alpineFallback.classList.remove('visible');
+        };
+        preloader.onerror = () => {
+          if (!photoLayerA.classList.contains('active') && !photoLayerB.classList.contains('active')) {
+            alpineFallback.classList.add('visible');
+          }
+        };
+        preloader.src = item.url;
+      }
+
+      function advanceAutoBackdrop(announce) {
+        const lastId = state.currentBackdrop ? state.currentBackdrop.id : null;
+        if (state.backdropDeck.length === 0) {
+          refillBackdropDeck(lastId);
+        }
+        const nextItem = state.backdropDeck.shift();
+        state.currentBackdrop = nextItem;
+        renderBackdropItem(nextItem);
+        if (announce && nextItem) {
+          showToast(nextItem.label);
+        }
+      }
+
+      function resetAutoBackdropTimer() {
+        clearInterval(autoBackdropTimer);
+        autoBackdropTimer = setInterval(() => advanceAutoBackdrop(false), BACKDROP_ROTATION_MS);
+      }
+
+      function setSeason(season, announce) {
+        state.season = season === 'winter' ? 'winter' : 'non-winter';
+        const isWinter = state.season === 'winter';
+        btnSeason.textContent = isWinter ? 'Season: Winter (20)' : 'Season: Non-Winter (10 SF)';
+        btnSeason.classList.toggle('active', isWinter);
+        refillBackdropDeck(state.currentBackdrop ? state.currentBackdrop.id : null);
+        advanceAutoBackdrop(false);
+        resetAutoBackdropTimer();
+        if (announce) {
+          showToast(isWinter ? 'Winter Pool: 20 Ski + SF Scenes' : 'Non-Winter Pool: 10 SF Scenes');
+        }
+      }
+
+      /* ===========================
+         6. UTILITIES, SPOTIFY TICK, PIXEL SHIFT, TOAST
+         =========================== */
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('visible');
+        }, 2000);
+      }
+
+      function updateDrawerUI() {
+        stage.classList.toggle('drawer-open', state.drawerOpen);
+        utilBtns.forEach((btn, idx) => {
+          btn.classList.toggle('focused', state.drawerOpen && idx === state.focusedUtil);
+        });
+      }
+
+      function runUtilityAction(action) {
+        if (action === 'all-apps') {
+          toggleAllAppsModal(true);
+          return;
+        }
+        showToast('Opening ' + action + '...');
+        state.drawerOpen = false;
+        updateDrawerUI();
+      }
+
+      utilityHandle.addEventListener('click', () => {
+        state.drawerOpen = !state.drawerOpen;
+        updateDrawerUI();
+      });
+
+      utilBtns.forEach((btn, idx) => {
+        btn.addEventListener('click', () => {
+          state.focusedUtil = idx;
+          runUtilityAction(btn.dataset.action);
+        });
+      });
+
+      function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = String(sec % 60).padStart(2, '0');
+        return m + ':' + s;
+      }
+
+      function tickSpotify() {
+        if (!state.spotifyVisible) return;
+        state.spotifySec = (state.spotifySec + 1) % state.spotifyDuration;
+        const pct = (state.spotifySec / state.spotifyDuration) * 100;
+        spotifyBarFill.style.width = pct.toFixed(2) + '%';
+        spotifyElapsedEl.textContent = formatTime(state.spotifySec);
+        spotifyRemainingEl.textContent = '-' + formatTime(state.spotifyDuration - state.spotifySec);
+      }
+
+      const SHIFT_OFFSETS = [
+        [0, 0],
+        [3, 2],
+        [-3, 2],
+        [-3, -2],
+        [3, -2]
+      ];
+      let shiftStep = 0;
+      function pixelShift() {
+        shiftStep = (shiftStep + 1) % SHIFT_OFFSETS.length;
+        const [dx, dy] = SHIFT_OFFSETS[shiftStep];
+        if (!state.drawerOpen && !state.snowModalOpen && !state.allAppsOpen) {
+          hudLayer.style.transform = 'translate3d(' + dx + 'px, ' + dy + 'px, 0)';
+        }
+      }
+
+      /* ===========================
+         7. ARCHITECTURAL CLOCK
+         =========================== */
+      function updateClock() {
+        const now = new Date();
+        let hours = now.getHours();
+        const period = hours >= 12 ? 'PM' : 'AM';
+        hours = hours % 12 || 12;
+        const mins = String(now.getMinutes()).padStart(2, '0');
+
+        const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+        document.getElementById('clockDigits').textContent = hours + ':' + mins;
+        document.getElementById('clockPeriod').textContent = period;
+        document.getElementById('clockMeta').textContent =
+          days[now.getDay()] + ', ' + months[now.getMonth()] + ' ' + now.getDate() + ' · San Francisco';
+      }
+
+      /* ===========================
+         8. APPLE WEATHER + PALISADES 5-DAY SNOW (CELSIUS)
+         =========================== */
+      function weatherCodeInfo(code, isNight) {
+        if (code === 0) return { label: isNight ? 'Mostly Clear' : 'Sunny', icon: isNight ? 'moon' : 'sun' };
+        if (code <= 2) return { label: 'Partly Cloudy', icon: isNight ? 'partly-night' : 'partly' };
+        if (code === 3) return { label: 'Cloudy', icon: 'cloud' };
+        if (code === 45 || code === 48) return { label: 'Coastal Fog', icon: 'fog' };
+        if (code >= 51 && code <= 67) return { label: 'Light Rain', icon: 'rain' };
+        if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { label: 'Snow', icon: 'snow' };
+        if (code >= 80 && code <= 82) return { label: 'Showers', icon: 'rain' };
+        return { label: 'Partly Cloudy', icon: 'cloud' };
+      }
+
+      function weatherSvg(type, size) {
+        const s = size || 20;
+        const base = 'width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none"';
+        switch (type) {
+          case 'sun':
+            return '<svg ' + base + '><circle cx="12" cy="12" r="5" fill="#FBBF24"/><path d="M12 2.5v2M12 19.5v2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M2.5 12h2M19.5 12h2M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" stroke="#FBBF24" stroke-width="1.8" stroke-linecap="round"/></svg>';
+          case 'moon':
+            return '<svg ' + base + '><path d="M20.2 13.4A8.4 8.4 0 1 1 10.6 3.8a6.8 6.8 0 0 0 9.6 9.6Z" fill="#E2E8F0"/></svg>';
+          case 'partly':
+            return '<svg ' + base + '><circle cx="15.5" cy="8.5" r="4" fill="#FBBF24"/><path d="M16.8 18.5H7.6a3.8 3.8 0 0 1-.4-7.6 4.7 4.7 0 0 1 9.2 1.3 3.2 3.2 0 0 1 .4 6.3Z" fill="rgba(255,255,255,0.92)"/></svg>';
+          case 'partly-night':
+            return '<svg ' + base + '><path d="M18.5 10.5a5 5 0 1 1-5.6-5.6 4 4 0 0 0 5.6 5.6Z" fill="#CBD5E1"/><path d="M16.8 18.8H7.6a3.6 3.6 0 0 1-.4-7.2 4.5 4.5 0 0 1 8.8 1.2 3 3 0 0 1 .8 6Z" fill="rgba(255,255,255,0.88)"/></svg>';
+          case 'fog':
+            return '<svg ' + base + '><path d="M4 9.5h16M3 13.5h18M5.5 17.5h13" stroke="rgba(255,255,255,0.84)" stroke-width="1.9" stroke-linecap="round"/></svg>';
+          case 'rain':
+            return '<svg ' + base + '><path d="M17.2 14.5H7.6a3.8 3.8 0 0 1-.4-7.6 4.7 4.7 0 0 1 9.2 1.3 3.2 3.2 0 0 1 .8 6.3Z" fill="rgba(255,255,255,0.9)"/><path d="M9 17.5l-1 3M13 17.5l-1 3M17 17.5l-1 3" stroke="#60A5FA" stroke-width="1.8" stroke-linecap="round"/></svg>';
+          case 'snow':
+            return '<svg ' + base + '><path d="M17.2 14.5H7.6a3.8 3.8 0 0 1-.4-7.6 4.7 4.7 0 0 1 9.2 1.3 3.2 3.2 0 0 1 .8 6.3Z" fill="rgba(255,255,255,0.92)"/><circle cx="9" cy="18.5" r="1.2" fill="#BAE6FD"/><circle cx="13" cy="19.5" r="1.2" fill="#BAE6FD"/><circle cx="16.5" cy="18" r="1.2" fill="#BAE6FD"/></svg>';
+          default:
+            return '<svg ' + base + '><path d="M17.4 17.5H7.6a4 4 0 0 1-.4-8 5 5 0 0 1 9.8 1.4 3.4 3.4 0 0 1 .4 6.6Z" fill="rgba(255,255,255,0.9)"/></svg>';
+        }
+      }
+
+      const FALLBACK_SF = {
+        temp: 13,
+        code: 0,
+        hi: 17,
+        lo: 9,
+        outlook: 'Clear tonight with a light breeze near the bay.',
+        hourly: [
+          { label: 'Now', icon: 'moon', temp: 13 },
+          { label: '11 PM', icon: 'moon', temp: 12 },
+          { label: '12 AM', icon: 'fog', temp: 11 },
+          { label: '1 AM', icon: 'fog', temp: 10 },
+          { label: '2 AM', icon: 'fog', temp: 10 },
+          { label: '3 AM', icon: 'fog', temp: 9 }
+        ],
+        weekly: [
+          { day: 'Tue', icon: 'partly', hi: 17, lo: 9 },
+          { day: 'Wed', icon: 'sun', hi: 18, lo: 10 },
+          { day: 'Thu', icon: 'partly', hi: 16, lo: 9 },
+          { day: 'Fri', icon: 'rain', hi: 14, lo: 8 },
+          { day: 'Sat', icon: 'partly', hi: 16, lo: 8 },
+          { day: 'Sun', icon: 'sun', hi: 18, lo: 9 }
+        ]
+      };
+
+      const FALLBACK_PALISADES = {
+        snow24: 4,
+        snow48: 11,
+        snow7d: 18,
+        temp: -4,
+        status: 'Fresh Powder',
+        dotClass: '',
+        fiveDay: [
+          { day: 'Tue', inches: 2 },
+          { day: 'Wed', inches: 0 },
+          { day: 'Thu', inches: 7 },
+          { day: 'Fri', inches: 6 },
+          { day: 'Sat', inches: 3 }
+        ]
+      };
+
+      function renderSfWeather(data) {
+        const hourNow = new Date().getHours();
+        const isNight = hourNow >= 18 || hourNow < 6;
+        const info = weatherCodeInfo(data.code, isNight);
+
+        document.getElementById('sfCurrentIcon').innerHTML = weatherSvg(info.icon, 36);
+        document.getElementById('sfTemp').textContent = Math.round(data.temp) + '°';
+        document.getElementById('sfCond').textContent = info.label;
+        document.getElementById('sfOutlook').textContent = data.outlook;
+        document.getElementById('sfHiLo').textContent = 'H:' + Math.round(data.hi) + '°  L:' + Math.round(data.lo) + '°';
+
+        const hourlyEl = document.getElementById('hourlyStrip');
+        hourlyEl.innerHTML = data.hourly.map(h =>
+          '<div class="hour-slot">' +
+            '<span class="hour-label">' + h.label + '</span>' +
+            weatherSvg(h.icon, 22) +
+            '<span class="hour-temp">' + Math.round(h.temp) + '°</span>' +
+          '</div>'
+        ).join('');
+
+        const weekMin = Math.min(...data.weekly.map(d => d.lo));
+        const weekMax = Math.max(...data.weekly.map(d => d.hi));
+        const span = Math.max(weekMax - weekMin, 1);
+
+        const weeklyEl = document.getElementById('weeklyList');
+        weeklyEl.innerHTML = data.weekly.map(d => {
+          const leftPct = ((d.lo - weekMin) / span) * 100;
+          const widthPct = Math.max(((d.hi - d.lo) / span) * 100, 12);
+          return '<div class="week-row">' +
+            '<span class="week-day">' + d.day + '</span>' +
+            '<span class="week-icon">' + weatherSvg(d.icon, 21) + '</span>' +
+            '<span class="week-low">' + Math.round(d.lo) + '°</span>' +
+            '<div class="week-bar-track">' +
+              '<div class="week-bar-fill" style="left:' + leftPct.toFixed(1) + '%; width:' + Math.min(widthPct, 100 - leftPct).toFixed(1) + '%;"></div>' +
+            '</div>' +
+            '<span class="week-high">' + Math.round(d.hi) + '°</span>' +
+          '</div>';
+        }).join('');
+      }
+
+      function renderPalisades(p) {
+        const fmt = (n) => n.toFixed(n >= 10 || n === 0 ? 0 : 1).replace(/\.0$/, '') + '"';
+        document.getElementById('palSnow24').textContent = fmt(p.snow24);
+        document.getElementById('palSnow48').textContent = fmt(p.snow48);
+        document.getElementById('palSnow7d').textContent = fmt(p.snow7d);
+        document.getElementById('palTemp').textContent = Math.round(p.temp) + '°';
+        document.getElementById('palisadesNote').textContent = p.status;
+
+        const dot = document.getElementById('palisadesDot');
+        dot.className = 'palisades-dot' + (p.dotClass ? ' ' + p.dotClass : '');
+
+        const total5 = p.fiveDay.reduce((sum, item) => sum + item.inches, 0);
+        const maxDay = Math.max(...p.fiveDay.map(d => d.inches), 1);
+        document.getElementById('palModalTotal').textContent = fmt(total5) + ' Total';
+
+        const listEl = document.getElementById('snow5DayList');
+        listEl.innerHTML = p.fiveDay.map(d => {
+          const pct = d.inches > 0 ? Math.max((d.inches / maxDay) * 100, 8) : 0;
+          return '<div class="snow-5day-row">' +
+            '<span class="snow-day-name">' + d.day + '</span>' +
+            weatherSvg(d.inches > 0 ? 'snow' : 'sun', 22) +
+            '<div class="snow-bar-track">' +
+              '<div class="snow-bar-fill" style="width:' + pct.toFixed(1) + '%;"></div>' +
+            '</div>' +
+            '<span class="snow-day-val">' + fmt(d.inches) + '</span>' +
+          '</div>';
+        }).join('');
+      }
+
+      async function hydrateLiveWeather() {
+        const sfUrl = 'https://api.open-meteo.com/v1/forecast?latitude=37.7749&longitude=-122.4194&current=temperature_2m,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min&temperature_unit=celsius&wind_speed_unit=mph&timezone=America%2FLos_Angeles&forecast_days=7';
+        const palUrl = 'https://api.open-meteo.com/v1/forecast?latitude=39.1969&longitude=-120.2356&elevation=2500&current=temperature_2m,weather_code,snowfall&hourly=snowfall&daily=snowfall_sum,temperature_2m_max,temperature_2m_min&temperature_unit=celsius&precipitation_unit=inch&timezone=America%2FLos_Angeles&past_days=2&forecast_days=7';
+
+        try {
+          const sfRes = await fetch(sfUrl, { signal: AbortSignal.timeout(6500) });
+          if (sfRes.ok) {
+            const json = await sfRes.json();
+            const nowTs = Date.now();
+            const hourlyTimes = json.hourly.time;
+            let startIdx = hourlyTimes.findIndex(t => new Date(t).getTime() >= nowTs);
+            if (startIdx < 0) startIdx = 0;
+
+            const hourly = [];
+            for (let i = startIdx; i < Math.min(startIdx + 6, hourlyTimes.length); i++) {
+              const dt = new Date(hourlyTimes[i]);
+              const hr = dt.getHours();
+              const label = i === startIdx ? 'Now' : (hr % 12 || 12) + (hr >= 12 ? ' PM' : ' AM');
+              const isN = hr >= 18 || hr < 6;
+              hourly.push({
+                label,
+                icon: weatherCodeInfo(json.hourly.weather_code[i], isN).icon,
+                temp: json.hourly.temperature_2m[i],
+                pop: json.hourly.precipitation_probability[i] || 0
+              });
+            }
+
+            const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            const weekly = [];
+            for (let i = 1; i < Math.min(7, json.daily.time.length); i++) {
+              const dt = new Date(json.daily.time[i] + 'T12:00:00');
+              weekly.push({
+                day: dayNames[dt.getDay()],
+                icon: weatherCodeInfo(json.daily.weather_code[i], false).icon,
+                hi: json.daily.temperature_2m_max[i],
+                lo: json.daily.temperature_2m_min[i]
+              });
+            }
+
+            const maxPop = Math.max(...hourly.map(h => h.pop), 0);
+            const wind = Math.round(json.current.wind_speed_10m || 8);
+            const outlook = maxPop >= 40
+              ? 'Chance of rain (' + maxPop + '%) with ' + wind + ' mph coastal winds.'
+              : weatherCodeInfo(json.daily.weather_code[0], false).label + ' conditions with ' + wind + ' mph bay winds.';
+
+            renderSfWeather({
+              temp: json.current.temperature_2m,
+              code: json.current.weather_code,
+              hi: json.daily.temperature_2m_max[0],
+              lo: json.daily.temperature_2m_min[0],
+              outlook,
+              hourly,
+              weekly
+            });
+          }
+        } catch (_) {
+          // Fallback remains clean
+        }
+
+        try {
+          const palRes = await fetch(palUrl, { signal: AbortSignal.timeout(6500) });
+          if (palRes.ok) {
+            const pj = await palRes.json();
+            const nowTs = Date.now();
+            const hTimes = pj.hourly.time;
+            const hSnow = pj.hourly.snowfall;
+            let nowIdx = hTimes.findIndex(t => new Date(t).getTime() >= nowTs);
+            if (nowIdx < 0) nowIdx = Math.min(48, hTimes.length - 1);
+
+            let snow24 = 0;
+            let snow48 = 0;
+            for (let i = Math.max(0, nowIdx - 24); i < nowIdx; i++) snow24 += (hSnow[i] || 0);
+            for (let i = Math.max(0, nowIdx - 48); i < nowIdx; i++) snow48 += (hSnow[i] || 0);
+
+            const snowSums = pj.daily.snowfall_sum || [];
+            const snow7d = snowSums.slice(2, 9).reduce((acc, v) => acc + (v || 0), 0);
+            const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            const fiveDay = [];
+            for (let i = 2; i < Math.min(7, (pj.daily.time || []).length); i++) {
+              const dt = new Date(pj.daily.time[i] + 'T12:00:00');
+              fiveDay.push({
+                day: i === 2 ? 'Today' : dayNames[dt.getDay()],
+                inches: snowSums[i] || 0
+              });
+            }
+
+            let status = 'Groomed';
+            let dotClass = 'groomed';
+            if (snow24 >= 3 || snow48 >= 6) {
+              status = 'Fresh Powder';
+              dotClass = '';
+            } else if (snow7d >= 6) {
+              status = 'Storm Incoming';
+              dotClass = 'storm';
+            }
+
+            renderPalisades({
+              snow24,
+              snow48,
+              snow7d,
+              temp: pj.current.temperature_2m,
+              status,
+              dotClass,
+              fiveDay: fiveDay.length === 5 ? fiveDay : FALLBACK_PALISADES.fiveDay
+            });
+          }
+        } catch (_) {
+          // Fallback remains clean
+        }
+      }
+
+      /* ===========================
+         9. D-PAD & KEYBOARD NAVIGATION
+         =========================== */
+      window.addEventListener('keydown', (e) => {
+        const key = e.key;
+
+        if (state.idle && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter'].includes(key)) {
+          state.idle = false;
+          stage.classList.remove('is-idle');
+          return;
+        }
+
+        if (state.allAppsOpen) {
+          if (key === 'Escape' || key.toLowerCase() === 'a') {
+            e.preventDefault();
+            toggleAllAppsModal(false);
+          } else if (key === 'ArrowLeft') {
+            e.preventDefault();
+            state.focusedAllApp = (state.focusedAllApp - 1 + ALL_APPS.length) % ALL_APPS.length;
+            updateAllAppsFocus();
+          } else if (key === 'ArrowRight') {
+            e.preventDefault();
+            state.focusedAllApp = (state.focusedAllApp + 1) % ALL_APPS.length;
+            updateAllAppsFocus();
+          } else if (key === 'ArrowUp' && state.focusedAllApp >= 4) {
+            e.preventDefault();
+            state.focusedAllApp -= 4;
+            updateAllAppsFocus();
+          } else if (key === 'ArrowDown' && state.focusedAllApp + 4 < ALL_APPS.length) {
+            e.preventDefault();
+            state.focusedAllApp += 4;
+            updateAllAppsFocus();
+          } else if (key === 'Enter') {
+            e.preventDefault();
+            const appName = ALL_APPS[state.focusedAllApp];
+            toggleAllAppsModal(false);
+            showToast('Opening ' + appName + '...');
+          }
+          return;
+        }
+
+        if (state.snowModalOpen) {
+          if (key === 'Escape' || key.toLowerCase() === 'p') {
+            e.preventDefault();
+            toggleSnowModal(false);
+          }
+          return;
+        }
+
+        if (key === 'ArrowLeft') {
+          e.preventDefault();
+          if (state.drawerOpen) {
+            state.focusedUtil = (state.focusedUtil - 1 + utilBtns.length) % utilBtns.length;
+            updateDrawerUI();
+          } else {
+            state.focusedApp = (state.focusedApp - 1 + APPS.length) % APPS.length;
+            updateAppFocus();
+          }
+        } else if (key === 'ArrowRight') {
+          e.preventDefault();
+          if (state.drawerOpen) {
+            state.focusedUtil = (state.focusedUtil + 1) % utilBtns.length;
+            updateDrawerUI();
+          } else {
+            state.focusedApp = (state.focusedApp + 1) % APPS.length;
+            updateAppFocus();
+          }
+        } else if (key === 'ArrowUp') {
+          e.preventDefault();
+          if (!state.drawerOpen) {
+            state.drawerOpen = true;
+            updateDrawerUI();
+          }
+        } else if (key === 'ArrowDown' || key === 'Escape') {
+          if (state.drawerOpen) {
+            e.preventDefault();
+            state.drawerOpen = false;
+            updateDrawerUI();
+          } else if (key === 'Escape' && state.shortcutsVisible) {
+            state.shortcutsVisible = false;
+            shortcutOverlay.classList.remove('visible');
+          }
+        } else if (key === 'Enter') {
+          e.preventDefault();
+          if (state.drawerOpen) {
+            runUtilityAction(utilBtns[state.focusedUtil].dataset.action);
+          } else {
+            showToast('Opening ' + APPS[state.focusedApp].name + '...');
+          }
+        } else if (key.toLowerCase() === 'v') {
+          toggleFullscreen();
+        } else if (key.toLowerCase() === 'l') {
+          const next = SOLAR_PHASES[(SOLAR_PHASES.indexOf(state.solarPhase) + 1) % SOLAR_PHASES.length];
+          setSolarPhase(next, true);
+        } else if (key.toLowerCase() === 'p') {
+          toggleSnowModal();
+        } else if (key.toLowerCase() === 'a') {
+          toggleAllAppsModal();
+        } else if (key.toLowerCase() === 's') {
+          toggleSpotify();
+        } else if (key.toLowerCase() === 'i') {
+          state.idle = !state.idle;
+          stage.classList.toggle('is-idle', state.idle);
+        } else if (key === '?') {
+          state.shortcutsVisible = !state.shortcutsVisible;
+          shortcutOverlay.classList.toggle('visible', state.shortcutsVisible);
+        }
+      });
+
+      /* ===========================
+         10. INIT
+         =========================== */
+      setTvSize(75);
+      setSolarPhase(state.solarPhase, false);
+      renderApps();
+      renderAllApps();
+      setSeason(state.season, false);
+      updateClock();
+      setInterval(updateClock, 15000);
+      setInterval(tickSpotify, 1000);
+      setInterval(pixelShift, 60000);
+      renderSfWeather(FALLBACK_SF);
+      renderPalisades(FALLBACK_PALISADES);
+      hydrateLiveWeather();
+    })();
+  </script>
+</body>
+</html>

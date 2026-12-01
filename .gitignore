@@ -1,0 +1,26 @@
+# Android & Gradle build outputs
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Signing secrets & keystores
+*.keystore
+*.jks
+secrets.properties
+google-services.json
+
+# IDE & OS metadata
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Local-only backdrop selection candidates
+assets/candidates/

@@ -1,0 +1,100 @@
+package com.livingroom.tvlauncher.data
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import java.text.SimpleDateFormat
+import java.util.Locale
+
+class WeatherParserTest {
+
+    @Test
+    fun parsesSfCelsiusPayload() {
+        val sample = """
+            {
+              "current": {"temperature_2m": 13.4, "weather_code": 0, "wind_speed_10m": 9.2},
+              "hourly": {
+                "time": [
+                  "2026-11-30T22:00",
+                  "2026-11-30T23:00",
+                  "2026-12-01T00:00",
+                  "2026-12-01T01:00",
+                  "2026-12-01T02:00",
+                  "2026-12-01T03:00"
+                ],
+                "temperature_2m": [13.4, 12.1, 11.4, 10.8, 10.1, 9.6],
+                "weather_code": [0, 0, 45, 45, 45, 3],
+                "precipitation_probability": [5, 5, 10, 10, 15, 20]
+              },
+              "daily": {
+                "time": [
+                  "2026-11-30",
+                  "2026-12-01",
+                  "2026-12-02",
+                  "2026-12-03",
+                  "2026-12-04",
+                  "2026-12-05",
+                  "2026-12-06"
+                ],
+                "weather_code": [0, 2, 0, 2, 61, 2, 0],
+                "temperature_2m_max": [17.2, 16.8, 18.1, 15.9, 14.0, 16.2, 18.0],
+                "temperature_2m_min": [9.1, 8.9, 9.5, 8.8, 7.9, 8.2, 9.0]
+              }
+            }
+        """.trimIndent()
+
+        val now = SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.US).parse("2026-11-30T21:45")!!.time
+        val state = WeatherParser.parseSfJson(sample, now)
+
+        assertEquals(13, state.tempC)
+        assertEquals("Mostly Clear", state.conditionLabel)
+        assertEquals(17, state.highC)
+        assertEquals(9, state.lowC)
+        assertEquals(6, state.hourly.size)
+        assertEquals("Now", state.hourly.first().label)
+        assertEquals(6, state.weekly.size)
+    }
+
+    @Test
+    fun parsesPalisades5DaySnowBreakdown() {
+        val hTimes = (0 until 72).joinToString(",") { i ->
+            val day = 28 + (i / 24)
+            val hr = i % 24
+            "\"2026-11-%02dT%02d:00\"".format(day, hr)
+        }
+        val hSnow = (0 until 72).joinToString(",") { i ->
+            if (i in 24..47) "0.2" else "0.0"
+        }
+        val sample = """
+            {
+              "current": {"temperature_2m": -4.3},
+              "hourly": {
+                "time": [$hTimes],
+                "snowfall": [$hSnow]
+              },
+              "daily": {
+                "time": [
+                  "2026-11-28",
+                  "2026-11-29",
+                  "2026-11-30",
+                  "2026-12-01",
+                  "2026-12-02",
+                  "2026-12-03",
+                  "2026-12-04",
+                  "2026-12-05",
+                  "2026-12-06"
+                ],
+                "snowfall_sum": [1.0, 4.8, 2.0, 0.0, 7.0, 6.0, 3.0, 1.0, 0.0]
+              }
+            }
+        """.trimIndent()
+
+        val now = SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.US).parse("2026-11-30T12:00")!!.time
+        val pal = WeatherParser.parsePalisadesJson(sample, now)
+
+        assertEquals(-4, pal.summitTempC)
+        assertEquals(5, pal.fiveDay.size)
+        assertEquals("Today", pal.fiveDay[0].day)
+        assertEquals(2.0, pal.fiveDay[0].inches, 0.01)
+        assertEquals(7.0, pal.fiveDay[2].inches, 0.01)
+    }
+}
