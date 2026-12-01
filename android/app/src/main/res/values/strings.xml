@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Living Room TV</string>
+    <string name="accessibility_service_description">Redirects the TV Home screen to Living Room TV without disabling stock Google TV system services.</string>
 </resources>

@@ -31,11 +31,22 @@ if ! echo "$CONNECT_OUTPUT" | grep -qE "connected to|already connected to"; then
 fi
 "$ADB_BIN" -s "$TARGET" wait-for-device
 
-echo "Re-enabling stock Google TV Home launcher..."
-"$ADB_BIN" -s "$TARGET" shell pm enable com.google.android.apps.tv.launcherx || true
-"$ADB_BIN" -s "$TARGET" shell pm enable com.google.android.tungsten.setupwraith || true
-"$ADB_BIN" -s "$TARGET" shell cmd package set-home-activity com.google.android.apps.tv.launcherx/.MainActivity || true
-"$ADB_BIN" -s "$TARGET" shell cmd role add-role-holder --user 0 android.app.role.HOME com.google.android.apps.tv.launcherx || true
-"$ADB_BIN" -s "$TARGET" shell am start -n com.google.android.apps.tv.launcherx/.MainActivity >/dev/null 2>&1 || true
+echo "Disabling Home redirect AccessibilityService and restoring stock Google TV Home..."
+SERVICE="com.livingroom.tvlauncher/com.livingroom.tvlauncher.service.HomeRedirectAccessibilityService"
+EXISTING="$("$ADB_BIN" -s "$TARGET" shell settings get secure enabled_accessibility_services | tr -d '\r')"
+if [ -n "$EXISTING" ] && [ "$EXISTING" != "null" ]; then
+  REMAINING="$(printf '%s' "$EXISTING" | tr ':' '\n' | { grep -vxF "$SERVICE" || true; } | paste -sd: -)"
+  if [ -z "$REMAINING" ]; then
+    "$ADB_BIN" -s "$TARGET" shell settings delete secure enabled_accessibility_services >/dev/null 2>&1 || true
+    "$ADB_BIN" -s "$TARGET" shell settings put secure accessibility_enabled 0
+  else
+    "$ADB_BIN" -s "$TARGET" shell settings put secure enabled_accessibility_services "$REMAINING"
+  fi
+fi
+
+"$ADB_BIN" -s "$TARGET" shell pm enable com.google.android.apps.tv.launcherx >/dev/null 2>&1 || true
+"$ADB_BIN" -s "$TARGET" shell pm enable com.google.android.tungsten.setupwraith >/dev/null 2>&1 || true
+"$ADB_BIN" -s "$TARGET" shell cmd role add-role-holder --user 0 android.app.role.HOME com.google.android.apps.tv.launcherx >/dev/null 2>&1 || true
+"$ADB_BIN" -s "$TARGET" shell am start -a android.intent.action.MAIN -c android.intent.category.HOME >/dev/null 2>&1 || true
 
 echo "Rollback complete."

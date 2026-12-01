@@ -60,7 +60,7 @@ fun WeatherStack(
     modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = modifier.width(224.dp),
+        modifier = modifier.width(252.dp),
         horizontalAlignment = Alignment.End,
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -71,7 +71,7 @@ fun WeatherStack(
                 .clip(RoundedCornerShape(15.dp))
                 .background(TvPalette.GlassBg)
                 .border(1.dp, TvPalette.GlassBorder, RoundedCornerShape(15.dp))
-                .padding(horizontal = 13.dp, vertical = 12.dp)
+                .padding(horizontal = 13.dp, vertical = 10.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -151,11 +151,15 @@ fun WeatherStack(
                             text = slot.label,
                             fontSize = 6.5.sp,
                             fontWeight = FontWeight.Medium,
-                            color = TvPalette.TextSecondary
+                            color = TvPalette.TextSecondary,
+                            maxLines = 1,
+                            softWrap = false
                         )
                         WeatherVectorIcon(icon = slot.icon, size = 11.dp)
                         Text(
                             text = "${slot.tempC}°",
+                            maxLines = 1,
+                            softWrap = false,
                             style = TextStyle(
                                 fontSize = 8.sp,
                                 fontWeight = FontWeight.Medium,
@@ -176,32 +180,34 @@ fun WeatherStack(
             val weekMax = sf.weekly.maxOfOrNull { it.highC } ?: 20
             val span = max(weekMax - weekMin, 1).toFloat()
 
-            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 sf.weekly.forEach { day ->
                     val leftFrac = ((day.lowC - weekMin) / span).coerceIn(0f, 0.9f)
                     val widthFrac = max((day.highC - day.lowC) / span, 0.14f)
                     val endPad = max(0f, 1f - min(1f, leftFrac + widthFrac))
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(12.dp),
+                        modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Text(
                             text = day.day,
-                            modifier = Modifier.width(22.dp),
+                            modifier = Modifier.width(36.dp),
                             fontSize = 7.5.sp,
                             fontWeight = FontWeight.Medium,
-                            color = TvPalette.TextPrimary
+                            color = TvPalette.TextPrimary,
+                            maxLines = 1,
+                            softWrap = false
                         )
-                        Box(modifier = Modifier.width(13.dp), contentAlignment = Alignment.Center) {
+                        Box(modifier = Modifier.width(14.dp), contentAlignment = Alignment.Center) {
                             WeatherVectorIcon(icon = day.icon, size = 10.5.dp)
                         }
                         Text(
                             text = "${day.lowC}°",
-                            modifier = Modifier.width(17.dp),
+                            modifier = Modifier.width(22.dp),
                             textAlign = TextAlign.End,
+                            maxLines = 1,
+                            softWrap = false,
                             style = TextStyle(
                                 fontSize = 7.5.sp,
                                 fontWeight = FontWeight.Medium,
@@ -238,8 +244,10 @@ fun WeatherStack(
                         }
                         Text(
                             text = "${day.highC}°",
-                            modifier = Modifier.width(17.dp),
+                            modifier = Modifier.width(22.dp),
                             textAlign = TextAlign.End,
+                            maxLines = 1,
+                            softWrap = false,
                             style = TextStyle(
                                 fontSize = 7.5.sp,
                                 fontWeight = FontWeight.Medium,
@@ -283,7 +291,9 @@ fun WeatherStack(
                         text = "Palisades Tahoe",
                         fontSize = 8.25.sp,
                         fontWeight = FontWeight.Medium,
-                        color = TvPalette.TextPrimary
+                        color = TvPalette.TextPrimary,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
 
@@ -307,7 +317,9 @@ fun WeatherStack(
                         text = palisades.statusLabel,
                         fontSize = 7.sp,
                         fontWeight = FontWeight.Medium,
-                        color = Color(0xDBFFFFFF)
+                        color = Color(0xDBFFFFFF),
+                        maxLines = 1,
+                        softWrap = false
                     )
                     Text(
                         text = "›",
@@ -350,10 +362,14 @@ private fun SnowMetricCell(label: String, value: String, valueSize: TextUnit = 1
             text = label,
             fontSize = 6.25.sp,
             fontWeight = FontWeight.Medium,
-            color = TvPalette.TextMuted
+            color = TvPalette.TextMuted,
+            maxLines = 1,
+            softWrap = false
         )
         Text(
             text = value,
+            maxLines = 1,
+            softWrap = false,
             style = TextStyle(
                 fontSize = valueSize,
                 fontWeight = FontWeight.Medium,

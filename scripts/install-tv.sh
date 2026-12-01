@@ -50,14 +50,29 @@ echo "Granting Notification Access for passive Spotify Now Playing..."
 "$ADB_BIN" -s "$TARGET" shell cmd notification allow_listener com.livingroom.tvlauncher/.service.MediaNotificationListener || true
 
 if [ "$SET_DEFAULT" = "--set-default" ]; then
-  echo "Setting Living Room TV as default Home launcher (reversible via scripts/rollback-tv.sh)..."
-  "$ADB_BIN" -s "$TARGET" shell pm disable-user --user 0 com.google.android.apps.tv.launcherx || true
-  "$ADB_BIN" -s "$TARGET" shell pm disable-user --user 0 com.google.android.tungsten.setupwraith || true
-  "$ADB_BIN" -s "$TARGET" shell cmd package set-home-activity com.livingroom.tvlauncher/.MainActivity || true
-  "$ADB_BIN" -s "$TARGET" shell cmd role add-role-holder --user 0 android.app.role.HOME com.livingroom.tvlauncher || true
-  echo "Resolved Home activity:"
-  "$ADB_BIN" -s "$TARGET" shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME || true
-  "$ADB_BIN" -s "$TARGET" shell am start -a android.intent.action.MAIN -c android.intent.category.HOME
+  echo "Enabling clean Home redirect via AccessibilityService (keeping Google TV system packages enabled)..."
+  "$ADB_BIN" -s "$TARGET" shell pm enable com.google.android.apps.tv.launcherx >/dev/null 2>&1 || true
+  "$ADB_BIN" -s "$TARGET" shell pm enable com.google.android.tungsten.setupwraith >/dev/null 2>&1 || true
+  "$ADB_BIN" -s "$TARGET" shell cmd role add-role-holder --user 0 android.app.role.HOME com.google.android.apps.tv.launcherx >/dev/null 2>&1 || true
+
+  SERVICE="com.livingroom.tvlauncher/com.livingroom.tvlauncher.service.HomeRedirectAccessibilityService"
+  EXISTING="$("$ADB_BIN" -s "$TARGET" shell settings get secure enabled_accessibility_services | tr -d '\r')"
+  if [ -z "$EXISTING" ] || [ "$EXISTING" = "null" ]; then
+    NEW_SERVICES="$SERVICE"
+  elif echo "$EXISTING" | grep -qF "$SERVICE"; then
+    NEW_SERVICES="$EXISTING"
+  else
+    NEW_SERVICES="$EXISTING:$SERVICE"
+  fi
+  "$ADB_BIN" -s "$TARGET" shell settings put secure enabled_accessibility_services "$NEW_SERVICES"
+  "$ADB_BIN" -s "$TARGET" shell settings put secure accessibility_enabled 1
+
+  "$ADB_BIN" -s "$TARGET" shell ping -c 1 -W 2 1.1.1.1 >/dev/null 2>&1 \
+    && echo "TV internet check: OK" \
+    || echo "TV internet check: offline (check TV Wi-Fi settings)"
+
+  echo "Launching Living Room TV..."
+  "$ADB_BIN" -s "$TARGET" shell am start -n com.livingroom.tvlauncher/.MainActivity
 else
   echo "Launching Living Room TV in safe preview mode (stock Google TV Home remains untouched)..."
   "$ADB_BIN" -s "$TARGET" shell am start -n com.livingroom.tvlauncher/.MainActivity
