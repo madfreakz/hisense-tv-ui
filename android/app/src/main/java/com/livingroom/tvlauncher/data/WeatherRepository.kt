@@ -71,7 +71,15 @@ enum class SnowStatusDot {
 data class SnowpackLevels(
     val base: String,
     val midMountain: String,
-    val summit: String
+    val summit: String,
+    val openLifts: Int? = null,
+    val totalLifts: Int? = null,
+    val openTrails: Int? = null,
+    val totalTrails: Int? = null,
+    val seasonTotal: String? = null,
+    val surfaceConditions: String? = null,
+    val summitWindMph: Int? = null,
+    val summitGustMph: Int? = null
 )
 
 data class PalisadesState(
@@ -350,14 +358,53 @@ object WeatherParser {
         val root = JSONObject(jsonText)
         val resorts = root.getJSONArray("Resorts")
         if (resorts.length() == 0) return fallbackSnowpack()
-        val snowReport = resorts.getJSONObject(0).getJSONObject("SnowReport")
+        val resort = resorts.getJSONObject(0)
+        val snowReport = resort.getJSONObject("SnowReport")
         val baseIn = snowReport.optJSONObject("BaseArea")?.optString("BaseIn", "--")
         val midIn = snowReport.optJSONObject("MidMountainArea")?.optString("BaseIn", "--")
         val summitIn = snowReport.optJSONObject("SummitArea")?.optString("BaseIn", "--")
+
+        val openLifts = if (snowReport.has("TotalOpenLifts") && !snowReport.isNull("TotalOpenLifts")) {
+            snowReport.optInt("TotalOpenLifts")
+        } else null
+        val totalLifts = if (snowReport.has("TotalLifts") && !snowReport.isNull("TotalLifts")) {
+            snowReport.optInt("TotalLifts")
+        } else null
+        val openTrails = if (snowReport.has("TotalOpenTrails") && !snowReport.isNull("TotalOpenTrails")) {
+            snowReport.optInt("TotalOpenTrails")
+        } else null
+        val totalTrails = if (snowReport.has("TotalTrails") && !snowReport.isNull("TotalTrails")) {
+            snowReport.optInt("TotalTrails")
+        } else null
+
+        val seasonRaw = snowReport.optString("SeasonTotalIn", "").trim()
+        val seasonTotal = if (seasonRaw.isNotEmpty() && seasonRaw != "--") {
+            formatSnowpackDepth(seasonRaw)
+        } else null
+
+        val surfaceRaw = snowReport.optString("BaseConditions", "").trim()
+        val surfaceConditions = if (surfaceRaw.isNotEmpty() && surfaceRaw != "--") surfaceRaw else null
+
+        val summitCond = resort.optJSONObject("CurrentConditions")?.optJSONObject("Summit")
+        val summitWindMph = if (summitCond != null && summitCond.has("WindStrengthMph") && !summitCond.isNull("WindStrengthMph")) {
+            summitCond.optInt("WindStrengthMph")
+        } else null
+        val summitGustMph = if (summitCond != null && summitCond.has("WindGustsMph") && !summitCond.isNull("WindGustsMph")) {
+            summitCond.optInt("WindGustsMph")
+        } else null
+
         return SnowpackLevels(
             base = formatSnowpackDepth(baseIn),
             midMountain = formatSnowpackDepth(midIn),
-            summit = formatSnowpackDepth(summitIn)
+            summit = formatSnowpackDepth(summitIn),
+            openLifts = openLifts,
+            totalLifts = totalLifts,
+            openTrails = openTrails,
+            totalTrails = totalTrails,
+            seasonTotal = seasonTotal,
+            surfaceConditions = surfaceConditions,
+            summitWindMph = summitWindMph,
+            summitGustMph = summitGustMph
         )
     }
 

@@ -100,17 +100,23 @@ fun UtilityDrawer(
             verticalAlignment = Alignment.CenterVertically
         ) {
             UtilityAction.entries.forEachIndexed { idx, action ->
+                val playFocusSound = rememberFocusClickSound()
                 var focused by remember { mutableStateOf(false) }
                 val baseModifier = if (idx == 0) {
                     Modifier.focusRequester(firstItemFocusRequester)
                 } else {
                     Modifier
                 }
+                val pillShape = RoundedCornerShape(7.dp)
                 Box(
                     modifier = baseModifier
-                        .clip(RoundedCornerShape(7.dp))
+                        .tvFocusGlow(focused = focused, shape = pillShape, elevation = 8.dp)
+                        .clip(pillShape)
                         .background(if (focused) Color(0xF0FFFFFF) else Color.Transparent)
-                        .onFocusChanged { focused = it.isFocused }
+                        .onFocusChanged {
+                            if (it.isFocused && !focused) playFocusSound()
+                            focused = it.isFocused
+                        }
                         .onPreviewKeyEvent { event ->
                             if (event.type == KeyEventType.KeyDown &&
                                 (event.key == Key.DirectionDown || event.key == Key.Back || event.key == Key.Escape)

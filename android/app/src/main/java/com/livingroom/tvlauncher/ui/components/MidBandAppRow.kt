@@ -59,8 +59,10 @@ fun MidBandAppRow(
     focusRequesters: List<FocusRequester>,
     onAppClick: (CoreAppSpec) -> Unit,
     onMoveUpFromTile: (Int) -> Unit,
+    onMoveDownFromTile: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val playFocusSound = rememberFocusClickSound()
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(11.dp),
@@ -70,8 +72,10 @@ fun MidBandAppRow(
             FullAppTile(
                 spec = spec,
                 focusRequester = focusRequesters[index],
+                playFocusSound = playFocusSound,
                 onClick = { onAppClick(spec) },
                 onMoveUpToWidget = { onMoveUpFromTile(index) },
+                onMoveDownToShelf = { onMoveDownFromTile(index) },
                 modifier = Modifier.weight(1f)
             )
         }
@@ -82,8 +86,10 @@ fun MidBandAppRow(
 private fun FullAppTile(
     spec: CoreAppSpec,
     focusRequester: FocusRequester,
+    playFocusSound: () -> Unit,
     onClick: () -> Unit,
     onMoveUpToWidget: () -> Unit,
+    onMoveDownToShelf: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var focused by remember { mutableStateOf(false) }
@@ -108,6 +114,7 @@ private fun FullAppTile(
         animationSpec = tween(durationMillis = 200),
         label = "tileBorder"
     )
+    val tileShape = RoundedCornerShape(12.dp)
 
     Box(
         modifier = modifier
@@ -117,15 +124,28 @@ private fun FullAppTile(
                 scaleY = scale
                 translationY = liftY
             }
-            .clip(RoundedCornerShape(12.dp))
+            .tvFocusGlow(focused = focused, shape = tileShape, elevation = 14.dp)
+            .clip(tileShape)
             .background(bgColor)
-            .border(BorderStroke(1.dp, borderColor), RoundedCornerShape(12.dp))
+            .border(BorderStroke(1.dp, borderColor), tileShape)
             .focusRequester(focusRequester)
-            .onFocusChanged { focused = it.isFocused }
+            .onFocusChanged {
+                if (it.isFocused && !focused) playFocusSound()
+                focused = it.isFocused
+            }
             .onPreviewKeyEvent { event ->
-                if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionUp) {
-                    onMoveUpToWidget()
-                    true
+                if (event.type == KeyEventType.KeyDown) {
+                    when (event.key) {
+                        Key.DirectionUp -> {
+                            onMoveUpToWidget()
+                            true
+                        }
+                        Key.DirectionDown -> {
+                            onMoveDownToShelf()
+                            true
+                        }
+                        else -> false
+                    }
                 } else {
                     false
                 }

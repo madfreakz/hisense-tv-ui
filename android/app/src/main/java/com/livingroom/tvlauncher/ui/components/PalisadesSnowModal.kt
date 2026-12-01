@@ -84,42 +84,59 @@ fun PalisadesSnowModal(
                 .padding(horizontal = 18.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(11.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Palisades Tahoe · Snow Report",
-                    fontSize = 11.5.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = (-0.2).sp,
-                    color = Color(0xF5FFFFFF),
-                    maxLines = 1,
-                    softWrap = false
-                )
-                Box(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .background(Color(0x2938BDF8))
-                        .border(1.dp, Color(0x4D7DD3FC), CircleShape)
-                        .padding(horizontal = 7.dp, vertical = 3.dp)
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "${WeatherParser.formatInches(total5Day)} 5-Day",
+                        text = "Palisades Tahoe · Snow Report",
+                        fontSize = 11.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = (-0.2).sp,
+                        color = Color(0xF5FFFFFF),
                         maxLines = 1,
-                        softWrap = false,
-                        style = TextStyle(
-                            fontSize = 7.25.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            fontFeatureSettings = "tnum",
-                            color = Color(0xFFBAE6FD)
+                        softWrap = false
+                    )
+                    Box(
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(Color(0x2938BDF8))
+                            .border(1.dp, Color(0x4D7DD3FC), CircleShape)
+                            .padding(horizontal = 7.dp, vertical = 3.dp)
+                    ) {
+                        Text(
+                            text = "${WeatherParser.formatInches(total5Day)} 5-Day",
+                            maxLines = 1,
+                            softWrap = false,
+                            style = TextStyle(
+                                fontSize = 7.25.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                fontFeatureSettings = "tnum",
+                                color = Color(0xFFBAE6FD)
+                            )
                         )
+                    }
+                }
+                if (!palisades.snowpack.surfaceConditions.isNullOrBlank()) {
+                    Text(
+                        text = palisades.snowpack.surfaceConditions,
+                        fontSize = 7.5.sp,
+                        color = Color(0xA6FFFFFF),
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
 
             // Live Snowpack & Forecast Summary Strip
+            val pack = palisades.snowpack
+            val hasOperationsData = pack.openLifts != null ||
+                pack.openTrails != null ||
+                pack.seasonTotal != null ||
+                pack.summitWindMph != null
+
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -133,9 +150,9 @@ fun PalisadesSnowModal(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    PalisadesStatCell("Base (6,200')", palisades.snowpack.base)
-                    PalisadesStatCell("Mid-Mountain (8,000')", palisades.snowpack.midMountain)
-                    PalisadesStatCell("Summit (8,700')", palisades.snowpack.summit)
+                    PalisadesStatCell("Base (6,200')", pack.base)
+                    PalisadesStatCell("Mid-Mountain (8,000')", pack.midMountain)
+                    PalisadesStatCell("Summit (8,700')", pack.summit)
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -145,6 +162,31 @@ fun PalisadesSnowModal(
                     PalisadesStatCell("48h Snow", WeatherParser.formatInches(palisades.snow48In))
                     PalisadesStatCell("7-Day", WeatherParser.formatInches(palisades.snow7dIn))
                     PalisadesStatCell("Summit Temp", "${palisades.summitTempC}°C")
+                }
+                if (hasOperationsData) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        if (pack.openLifts != null && pack.totalLifts != null) {
+                            PalisadesStatCell("Lifts Open", "${pack.openLifts} / ${pack.totalLifts}")
+                        }
+                        if (pack.openTrails != null && pack.totalTrails != null) {
+                            PalisadesStatCell("Trails Open", "${pack.openTrails} / ${pack.totalTrails}")
+                        }
+                        if (!pack.seasonTotal.isNullOrBlank()) {
+                            PalisadesStatCell("Season Total", pack.seasonTotal)
+                        }
+                        if (pack.summitWindMph != null) {
+                            val gust = pack.summitGustMph
+                            val windStr = if (gust != null && gust > pack.summitWindMph) {
+                                "${pack.summitWindMph} G${gust} mph"
+                            } else {
+                                "${pack.summitWindMph} mph"
+                            }
+                            PalisadesStatCell("Summit Wind", windStr)
+                        }
+                    }
                 }
             }
 

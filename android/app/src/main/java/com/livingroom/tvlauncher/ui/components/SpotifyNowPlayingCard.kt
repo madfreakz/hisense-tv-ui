@@ -97,7 +97,9 @@ fun SpotifyNowPlayingCard(
         modifier = modifier
     ) {
         if (nowPlaying != null) {
+            val playFocusSound = rememberFocusClickSound()
             var headerFocused by remember { mutableStateOf(false) }
+            val headerShape = RoundedCornerShape(10.dp)
 
             Column(
                 modifier = Modifier
@@ -116,17 +118,21 @@ fun SpotifyNowPlayingCard(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
+                        .tvFocusGlow(focused = headerFocused, shape = headerShape, glowColor = Color(0x4A1DB954), elevation = 10.dp)
+                        .clip(headerShape)
                         .background(if (headerFocused) Color(0x2BFFFFFF) else Color.Transparent)
                         .border(
                             BorderStroke(
                                 1.dp,
                                 if (headerFocused) Color(0xE6FFFFFF) else Color.Transparent
                             ),
-                            RoundedCornerShape(10.dp)
+                            headerShape
                         )
                         .focusRequester(headerFocusRequester)
-                        .onFocusChanged { headerFocused = it.isFocused }
+                        .onFocusChanged {
+                            if (it.isFocused && !headerFocused) playFocusSound()
+                            headerFocused = it.isFocused
+                        }
                         .onPreviewKeyEvent { event ->
                             if (event.type == KeyEventType.KeyDown) {
                                 when (event.key) {
@@ -374,6 +380,7 @@ private fun TransportButton(
     onClick: () -> Unit,
     onKeyNav: (Key) -> Boolean
 ) {
+    val playFocusSound = rememberFocusClickSound()
     var focused by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(
         targetValue = if (focused) 1.12f else 1.0f,
@@ -389,6 +396,7 @@ private fun TransportButton(
                 scaleX = scale
                 scaleY = scale
             }
+            .tvFocusGlow(focused = focused, shape = CircleShape, elevation = 10.dp)
             .clip(CircleShape)
             .background(if (focused) Color(0xF5FFFFFF) else Color(0x26FFFFFF))
             .border(
@@ -396,7 +404,10 @@ private fun TransportButton(
                 CircleShape
             )
             .focusRequester(focusRequester)
-            .onFocusChanged { focused = it.isFocused }
+            .onFocusChanged {
+                if (it.isFocused && !focused) playFocusSound()
+                focused = it.isFocused
+            }
             .onPreviewKeyEvent { event ->
                 if (event.type == KeyEventType.KeyDown) onKeyNav(event.key) else false
             }

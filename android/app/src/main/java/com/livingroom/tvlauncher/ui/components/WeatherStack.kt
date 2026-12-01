@@ -72,6 +72,7 @@ fun WeatherStack(
     onMoveDownFromPalisades: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val playFocusSound = rememberFocusClickSound()
     Column(
         modifier = modifier.width(232.dp),
         horizontalAlignment = Alignment.End,
@@ -79,17 +80,22 @@ fun WeatherStack(
     ) {
         // Apple Weather Inspired SF Card (Celsius, Click / Center opens Detail Modal)
         var sfFocused by remember { mutableStateOf(false) }
+        val sfShape = RoundedCornerShape(15.dp)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(15.dp))
+                .tvFocusGlow(focused = sfFocused, shape = sfShape, glowColor = Color(0x4038BDF8), elevation = 12.dp)
+                .clip(sfShape)
                 .background(if (sfFocused) Color(0x881C2432) else TvPalette.GlassBg)
                 .border(
                     BorderStroke(1.dp, if (sfFocused) Color(0xCCFFFFFF) else TvPalette.GlassBorder),
-                    RoundedCornerShape(15.dp)
+                    sfShape
                 )
                 .focusRequester(sfFocusRequester)
-                .onFocusChanged { sfFocused = it.isFocused }
+                .onFocusChanged {
+                    if (it.isFocused && !sfFocused) playFocusSound()
+                    sfFocused = it.isFocused
+                }
                 .onPreviewKeyEvent { event ->
                     if (event.type == KeyEventType.KeyDown) {
                         when (event.key) {
@@ -314,17 +320,22 @@ fun WeatherStack(
 
         // Palisades Tahoe Compact Snow Card (Click / Center opens Snow Detail Modal)
         var focused by remember { mutableStateOf(false) }
+        val palShape = RoundedCornerShape(12.dp)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
+                .tvFocusGlow(focused = focused, shape = palShape, glowColor = Color(0x4038BDF8), elevation = 12.dp)
+                .clip(palShape)
                 .background(if (focused) Color(0x881C2432) else TvPalette.GlassBg)
                 .border(
                     BorderStroke(1.dp, if (focused) Color(0xCCFFFFFF) else TvPalette.GlassBorder),
-                    RoundedCornerShape(12.dp)
+                    palShape
                 )
                 .focusRequester(palisadesFocusRequester)
-                .onFocusChanged { focused = it.isFocused }
+                .onFocusChanged {
+                    if (it.isFocused && !focused) playFocusSound()
+                    focused = it.isFocused
+                }
                 .onPreviewKeyEvent { event ->
                     if (event.type == KeyEventType.KeyDown) {
                         when (event.key) {

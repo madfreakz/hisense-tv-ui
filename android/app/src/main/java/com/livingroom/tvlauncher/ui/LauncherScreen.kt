@@ -2,6 +2,7 @@ package com.livingroom.tvlauncher.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntOffsetAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -40,9 +41,13 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -62,6 +67,8 @@ import com.livingroom.tvlauncher.data.SfWeatherState
 import com.livingroom.tvlauncher.data.SolarPhase
 import com.livingroom.tvlauncher.data.SolarPhaseCalculator
 import com.livingroom.tvlauncher.data.TvInputHelper
+import com.livingroom.tvlauncher.data.WatchNextItem
+import com.livingroom.tvlauncher.data.WatchNextRepository
 import com.livingroom.tvlauncher.data.WeatherParser
 import com.livingroom.tvlauncher.data.WeatherRepository
 import com.livingroom.tvlauncher.ui.components.AllAppsModal
@@ -73,10 +80,13 @@ import com.livingroom.tvlauncher.ui.components.SfWeatherModal
 import com.livingroom.tvlauncher.ui.components.SpotifyNowPlayingCard
 import com.livingroom.tvlauncher.ui.components.UtilityAction
 import com.livingroom.tvlauncher.ui.components.UtilityDrawer
+import com.livingroom.tvlauncher.ui.components.WatchNextShelf
 import com.livingroom.tvlauncher.ui.components.WeatherStack
 import com.livingroom.tvlauncher.ui.components.WhisperTopHandle
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private val PIXEL_SHIFT_STEPS = listOf(
     0 to 0,
@@ -87,6 +97,7 @@ private val PIXEL_SHIFT_STEPS = listOf(
 )
 
 private const val BACKDROP_ROTATION_INTERVAL_MS = 30_000L
+private const val IDLE_AMBIENT_TIMEOUT_MS = 120_000L
 
 @Composable
 fun LauncherScreen() {
@@ -123,6 +134,7 @@ private fun LauncherCanvas() {
     val spotifyPrevFocusRequester = remember { FocusRequester() }
     val spotifyPlayPauseFocusRequester = remember { FocusRequester() }
     val spotifyNextFocusRequester = remember { FocusRequester() }
+    val watchNextFirstFocusRequester = remember { FocusRequester() }
 
     val (sfAssets, skiAssets) = remember { BackdropRepository.loadBundledAssets(context) }
     val backdropDeck = remember(sfAssets, skiAssets) {
@@ -146,13 +158,28 @@ private fun LauncherCanvas() {
     var sfModalOpen by remember { mutableStateOf(false) }
     var snowModalOpen by remember { mutableStateOf(false) }
     var allAppsOpen by remember { mutableStateOf(false) }
+    var watchNextOpen by remember { mutableStateOf(false) }
+    var watchNextItems by remember { mutableStateOf<List<WatchNextItem>>(emptyList()) }
+    var lastFocusedTileIndex by remember { mutableIntStateOf(2) }
     var installedApps by remember { mutableStateOf<List<InstalledAppEntry>>(emptyList()) }
+
+    var lastInteractionMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var ambientMode by remember { mutableStateOf(false) }
 
     var toastMessage by remember { mutableStateOf<String?>(null) }
     var pixelShiftIdx by remember { mutableIntStateOf(0) }
 
     BackHandler(enabled = true) {
+        lastInteractionMs = System.currentTimeMillis()
         when {
+            ambientMode -> {
+                ambientMode = false
+                runCatching { appFocusRequesters[lastFocusedTileIndex].requestFocus() }
+            }
+            watchNextOpen -> {
+                watchNextOpen = false
+                runCatching { appFocusRequesters[lastFocusedTileIndex].requestFocus() }
+            }
             sfModalOpen -> {
                 sfModalOpen = false
                 runCatching { sfWeatherFocusRequester.requestFocus() }
@@ -193,6 +220,7 @@ private fun LauncherCanvas() {
     LaunchedEffect(Unit) {
         rotateBackdropIfNeeded(force = true)
         installedApps = AppCatalog.loadAllInstalledApps(context)
+        watchNextItems = withContext(Dispatchers.IO) { WatchNextRepository.loadWatchNext(context) }
         runCatching { appFocusRequesters[2].requestFocus() } // Default focus on center tile (Stremio)
     }
 
@@ -200,11 +228,17 @@ private fun LauncherCanvas() {
         mediaObserver.start()
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                clockEpochMs = System.currentTimeMillis()
-                solarPhase = SolarPhaseCalculator.currentPhase(clockEpochMs)
+                val now = System.currentTimeMillis()
+                lastInteractionMs = now
+                ambientMode = false
+                clockEpochMs = now
+                solarPhase = SolarPhaseCalculator.currentPhase(now)
                 rotateBackdropIfNeeded(force = false)
                 mediaObserver.refreshSessions()
                 installedApps = AppCatalog.loadAllInstalledApps(context)
+                scope.launch {
+                    watchNextItems = withContext(Dispatchers.IO) { WatchNextRepository.loadWatchNext(context) }
+                }
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -214,10 +248,36 @@ private fun LauncherCanvas() {
         }
     }
 
-    // Focus transfer when drawer or modals close/open
+    // Focus transfer when drawer or watch next opens
     LaunchedEffect(drawerOpen) {
         if (drawerOpen) {
+            delay(50L)
             runCatching { drawerFocusRequester.requestFocus() }
+        }
+    }
+
+    LaunchedEffect(watchNextOpen) {
+        if (watchNextOpen) {
+            delay(60L)
+            runCatching { watchNextFirstFocusRequester.requestFocus() }
+        }
+    }
+
+    // Idle Ambient Art / Clock Mode watchdog
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(5_000L)
+            val idleMs = System.currentTimeMillis() - lastInteractionMs
+            if (!ambientMode &&
+                idleMs >= IDLE_AMBIENT_TIMEOUT_MS &&
+                !drawerOpen &&
+                !sfModalOpen &&
+                !snowModalOpen &&
+                !allAppsOpen &&
+                !watchNextOpen
+            ) {
+                ambientMode = true
+            }
         }
     }
 
@@ -276,7 +336,7 @@ private fun LauncherCanvas() {
     val anyModalOpen = sfModalOpen || snowModalOpen || allAppsOpen
     val targetOffset = PIXEL_SHIFT_STEPS[pixelShiftIdx]
     val hudOffset by animateIntOffsetAsState(
-        targetValue = if (!drawerOpen && !anyModalOpen) {
+        targetValue = if (!drawerOpen && !anyModalOpen && !watchNextOpen) {
             IntOffset(targetOffset.first, targetOffset.second)
         } else {
             IntOffset.Zero
@@ -284,11 +344,33 @@ private fun LauncherCanvas() {
         animationSpec = tween(durationMillis = 2000),
         label = "hudPixelShift"
     )
+    val ambientChromeAlpha by animateFloatAsState(
+        targetValue = if (ambientMode) 0f else 1f,
+        animationSpec = tween(durationMillis = 900),
+        label = "ambientChromeAlpha"
+    )
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .onPreviewKeyEvent { event ->
+                if (event.type == KeyEventType.KeyDown) {
+                    lastInteractionMs = System.currentTimeMillis()
+                    if (ambientMode) {
+                        ambientMode = false
+                        runCatching { appFocusRequesters[lastFocusedTileIndex].requestFocus() }
+                        return@onPreviewKeyEvent true
+                    }
+                }
+                false
+            }
+    ) {
         BackdropLayer(activeBackdrop = activeBackdrop, solarPhase = solarPhase)
 
         // Foreground HUD (authored in dp for 960dp x 540dp logical TV canvas)
+        val chromeDimMultiplier = if (watchNextOpen) 0.22f else 1f
+        val chromeAlpha = ambientChromeAlpha * chromeDimMultiplier
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -314,7 +396,7 @@ private fun LauncherCanvas() {
                 ) {
                     ClockBlock(
                         epochMillis = clockEpochMs,
-                        modifier = Modifier.alpha(if (drawerOpen) 0.18f else 1f)
+                        modifier = Modifier.alpha(if (drawerOpen || watchNextOpen) 0.18f else 1f)
                     )
 
                     SpotifyNowPlayingCard(
@@ -335,9 +417,13 @@ private fun LauncherCanvas() {
                         onMoveUpToDrawer = { drawerOpen = true },
                         onMoveRight = { runCatching { palisadesFocusRequester.requestFocus() } },
                         onMoveDown = { tileIndex ->
-                            runCatching { appFocusRequesters[tileIndex.coerceIn(0, appFocusRequesters.lastIndex)].requestFocus() }
+                            val idx = tileIndex.coerceIn(0, appFocusRequesters.lastIndex)
+                            lastFocusedTileIndex = idx
+                            runCatching { appFocusRequesters[idx].requestFocus() }
                         },
-                        modifier = Modifier.padding(bottom = 14.dp)
+                        modifier = Modifier
+                            .alpha(chromeAlpha)
+                            .padding(bottom = 14.dp)
                     )
                 }
 
@@ -365,9 +451,10 @@ private fun LauncherCanvas() {
                         }
                     },
                     onMoveDownFromPalisades = {
+                        lastFocusedTileIndex = 4
                         runCatching { appFocusRequesters[4].requestFocus() }
                     },
-                    modifier = Modifier.alpha(if (drawerOpen) 0.18f else 1f)
+                    modifier = Modifier.alpha((if (drawerOpen) 0.18f else 1f) * chromeAlpha)
                 )
             }
 
@@ -376,28 +463,75 @@ private fun LauncherCanvas() {
                 apps = coreApps,
                 focusRequesters = appFocusRequesters,
                 onAppClick = { spec ->
+                    val idx = coreApps.indexOf(spec)
+                    if (idx >= 0) lastFocusedTileIndex = idx
                     val launched = AppCatalog.launchCoreApp(context, spec)
                     if (!launched) showToast("${spec.title} is not installed")
                 },
                 onMoveUpFromTile = { tileIndex ->
+                    lastFocusedTileIndex = tileIndex
                     if (tileIndex <= 2 && nowPlaying != null) {
                         runCatching { spotifyPlayPauseFocusRequester.requestFocus() }
                     } else {
                         runCatching { palisadesFocusRequester.requestFocus() }
                     }
-                }
+                },
+                onMoveDownFromTile = { tileIndex ->
+                    lastFocusedTileIndex = tileIndex
+                    watchNextOpen = true
+                    scope.launch {
+                        watchNextItems = withContext(Dispatchers.IO) {
+                            WatchNextRepository.loadWatchNext(context)
+                        }
+                    }
+                },
+                modifier = Modifier.alpha(chromeAlpha)
             )
+        }
+
+        // Whisper Ambient Music Pill during Idle Ambient Art Mode
+        AnimatedVisibility(
+            visible = ambientMode && nowPlaying != null && !anyModalOpen,
+            enter = fadeIn(tween(700)),
+            exit = fadeOut(tween(300)),
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(start = 36.dp, bottom = 26.dp)
+        ) {
+            nowPlaying?.let { np ->
+                val pillText = if (np.subtitle.isNotEmpty()) {
+                    "♪  ${np.title} · ${np.subtitle}"
+                } else {
+                    "♪  ${np.title}"
+                }
+                Box(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(Color(0x7A0B1018))
+                        .border(1.dp, Color(0x26FFFFFF), CircleShape)
+                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                ) {
+                    Text(
+                        text = pillText,
+                        fontSize = 8.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = Color(0xD9FFFFFF),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
         }
 
         // Whisper Top Utility Handle & Hidden Utility Drawer
         WhisperTopHandle(
-            visible = !drawerOpen && !anyModalOpen,
+            visible = !drawerOpen && !anyModalOpen && !watchNextOpen && !ambientMode,
             onClick = { drawerOpen = true },
             modifier = Modifier.align(Alignment.TopCenter)
         )
 
         UtilityDrawer(
-            open = drawerOpen && !anyModalOpen,
+            open = drawerOpen && !anyModalOpen && !watchNextOpen && !ambientMode,
             firstItemFocusRequester = drawerFocusRequester,
             onAction = { action ->
                 when (action) {
@@ -429,6 +563,23 @@ private fun LauncherCanvas() {
                 runCatching { sfWeatherFocusRequester.requestFocus() }
             },
             modifier = Modifier.align(Alignment.TopCenter)
+        )
+
+        WatchNextShelf(
+            open = watchNextOpen && !anyModalOpen && !drawerOpen && !ambientMode,
+            items = watchNextItems,
+            firstItemFocusRequester = watchNextFirstFocusRequester,
+            onSelectItem = { item ->
+                watchNextOpen = false
+                if (!WatchNextRepository.launch(context, item)) {
+                    showToast("Unable to resume ${item.title}")
+                }
+            },
+            onClose = {
+                watchNextOpen = false
+                runCatching { appFocusRequesters[lastFocusedTileIndex].requestFocus() }
+            },
+            modifier = Modifier.align(Alignment.BottomCenter)
         )
 
         if (sfModalOpen) {

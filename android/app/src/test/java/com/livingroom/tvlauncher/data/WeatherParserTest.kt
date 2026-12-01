@@ -106,9 +106,21 @@ class WeatherParserTest {
                 {
                   "Name": "Palisades Tahoe",
                   "SnowReport": {
+                    "BaseConditions": "Machine Groomed Variable Conditions",
+                    "SeasonTotalIn": "73",
+                    "TotalOpenLifts": 12,
+                    "TotalLifts": 39,
+                    "TotalOpenTrails": 78,
+                    "TotalTrails": 296,
                     "BaseArea": {"Name": "Palisades Base, el. 6200'", "BaseIn": "19"},
                     "MidMountainArea": {"Name": "Palisades Mid-Mountain, el. 8000'", "BaseIn": "27"},
                     "SummitArea": {"Name": "Palisades Siberia Crest, el. 8700'", "BaseIn": "--"}
+                  },
+                  "CurrentConditions": {
+                    "Summit": {
+                      "WindStrengthMph": 22,
+                      "WindGustsMph": 31
+                    }
                   }
                 }
               ]
@@ -119,6 +131,14 @@ class WeatherParserTest {
         assertEquals("19\"", levels.base)
         assertEquals("27\"", levels.midMountain)
         assertEquals("--", levels.summit)
+        assertEquals(12, levels.openLifts)
+        assertEquals(39, levels.totalLifts)
+        assertEquals(78, levels.openTrails)
+        assertEquals(296, levels.totalTrails)
+        assertEquals("73\"", levels.seasonTotal)
+        assertEquals("Machine Groomed Variable Conditions", levels.surfaceConditions)
+        assertEquals(22, levels.summitWindMph)
+        assertEquals(31, levels.summitGustMph)
     }
 
     @Test
