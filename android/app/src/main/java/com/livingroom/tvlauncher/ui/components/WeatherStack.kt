@@ -60,7 +60,7 @@ fun WeatherStack(
     modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = modifier.width(252.dp),
+        modifier = modifier.width(232.dp),
         horizontalAlignment = Alignment.End,
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -71,7 +71,7 @@ fun WeatherStack(
                 .clip(RoundedCornerShape(15.dp))
                 .background(TvPalette.GlassBg)
                 .border(1.dp, TvPalette.GlassBorder, RoundedCornerShape(15.dp))
-                .padding(horizontal = 13.dp, vertical = 10.dp)
+                .padding(horizontal = 13.dp, vertical = 11.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -192,19 +192,19 @@ fun WeatherStack(
                     ) {
                         Text(
                             text = day.day,
-                            modifier = Modifier.width(36.dp),
+                            modifier = Modifier.width(30.dp),
                             fontSize = 7.5.sp,
                             fontWeight = FontWeight.Medium,
                             color = TvPalette.TextPrimary,
                             maxLines = 1,
                             softWrap = false
                         )
-                        Box(modifier = Modifier.width(14.dp), contentAlignment = Alignment.Center) {
+                        Box(modifier = Modifier.width(13.dp), contentAlignment = Alignment.Center) {
                             WeatherVectorIcon(icon = day.icon, size = 10.5.dp)
                         }
                         Text(
                             text = "${day.lowC}°",
-                            modifier = Modifier.width(22.dp),
+                            modifier = Modifier.width(20.dp),
                             textAlign = TextAlign.End,
                             maxLines = 1,
                             softWrap = false,
@@ -244,7 +244,7 @@ fun WeatherStack(
                         }
                         Text(
                             text = "${day.highC}°",
-                            modifier = Modifier.width(22.dp),
+                            modifier = Modifier.width(20.dp),
                             textAlign = TextAlign.End,
                             maxLines = 1,
                             softWrap = false,

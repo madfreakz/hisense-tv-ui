@@ -1,13 +1,17 @@
 package com.livingroom.tvlauncher.ui.theme
 
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 
 object TvPalette {
@@ -32,6 +36,16 @@ private val LauncherColorScheme = darkColorScheme(
     onSurface = TvPalette.TextPrimary
 )
 
+@Suppress("DEPRECATION")
+private val CleanTextStyle = TextStyle(
+    fontFamily = FontFamily.SansSerif,
+    fontWeight = FontWeight.Normal,
+    fontSize = 9.sp,
+    lineHeight = TextUnit.Unspecified,
+    letterSpacing = 0.sp,
+    platformStyle = PlatformTextStyle(includeFontPadding = false)
+)
+
 private val LauncherTypography = Typography(
     displayLarge = TextStyle(
         fontFamily = FontFamily.SansSerif,
@@ -44,18 +58,24 @@ private val LauncherTypography = Typography(
         fontWeight = FontWeight.SemiBold,
         fontSize = 12.sp
     ),
-    bodyMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Normal,
-        fontSize = 9.sp
-    )
+    titleMedium = CleanTextStyle,
+    titleSmall = CleanTextStyle,
+    bodyLarge = CleanTextStyle,
+    bodyMedium = CleanTextStyle,
+    bodySmall = CleanTextStyle,
+    labelLarge = CleanTextStyle,
+    labelMedium = CleanTextStyle,
+    labelSmall = CleanTextStyle
 )
 
 @Composable
 fun HisenseTvTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = LauncherColorScheme,
-        typography = LauncherTypography,
-        content = content
-    )
+        typography = LauncherTypography
+    ) {
+        CompositionLocalProvider(LocalTextStyle provides CleanTextStyle) {
+            content()
+        }
+    }
 }
