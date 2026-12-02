@@ -447,7 +447,7 @@ private fun LauncherCanvas() {
                     onMoveUpFromSf = { drawerOpen = true },
                     onMoveLeftFromWeather = {
                         if (nowPlaying != null) {
-                            runCatching { spotifyPlayPauseFocusRequester.requestFocus() }
+                            runCatching { spotifyHeaderFocusRequester.requestFocus() }
                         }
                     },
                     onMoveDownFromPalisades = {
@@ -471,7 +471,7 @@ private fun LauncherCanvas() {
                 onMoveUpFromTile = { tileIndex ->
                     lastFocusedTileIndex = tileIndex
                     if (tileIndex <= 2 && nowPlaying != null) {
-                        runCatching { spotifyPlayPauseFocusRequester.requestFocus() }
+                        runCatching { spotifyHeaderFocusRequester.requestFocus() }
                     } else {
                         runCatching { palisadesFocusRequester.requestFocus() }
                     }

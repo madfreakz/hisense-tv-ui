@@ -243,12 +243,12 @@ fun SfWeatherModal(
 
             HorizontalDivider(color = Color(0x1CFFFFFF))
 
-            // 6-Day Weekly Breakdown
+            // 7-Day Weekly Breakdown
             val weekMin = sf.weekly.minOfOrNull { it.lowC } ?: 5
             val weekMax = sf.weekly.maxOfOrNull { it.highC } ?: 20
             val span = max(weekMax - weekMin, 1).toFloat()
 
-            Column(verticalArrangement = Arrangement.spacedBy(5.5.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.5.dp)) {
                 sf.weekly.forEach { day ->
                     val leftFrac = ((day.lowC - weekMin) / span).coerceIn(0f, 0.9f)
                     val widthFrac = max((day.highC - day.lowC) / span, 0.14f)
@@ -262,7 +262,7 @@ fun SfWeatherModal(
                             text = day.day,
                             modifier = Modifier.width(34.dp),
                             fontSize = 8.5.sp,
-                            fontWeight = FontWeight.Medium,
+                            fontWeight = if (day.day == "Today") FontWeight.SemiBold else FontWeight.Medium,
                             color = TvPalette.TextPrimary,
                             maxLines = 1,
                             softWrap = false

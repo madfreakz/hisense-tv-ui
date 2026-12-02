@@ -196,9 +196,9 @@ object WeatherParser {
         val dayFmt = SimpleDateFormat("yyyy-MM-dd", Locale.US)
         val dayShort = SimpleDateFormat("EEE", Locale.US)
         val weeklyList = mutableListOf<DailyForecast>()
-        for (i in 1 until minOf(7, dTimes.length())) {
+        for (i in 0 until minOf(7, dTimes.length())) {
             val dt = runCatching { dayFmt.parse(dTimes.getString(i)) }.getOrNull()
-            val dName = if (dt != null) dayShort.format(dt) else "Day"
+            val dName = if (i == 0) "Today" else if (dt != null) dayShort.format(dt) else "Day"
             val (_, dIcon) = iconForCode(dCodes.getInt(i), false)
             weeklyList.add(
                 DailyForecast(
@@ -313,6 +313,7 @@ object WeatherParser {
             HourlySlot("3 AM", WeatherIconType.FOG, 9)
         ),
         weekly = listOf(
+            DailyForecast("Today", WeatherIconType.MOON, 9, 17),
             DailyForecast("Tue", WeatherIconType.PARTLY_DAY, 9, 17),
             DailyForecast("Wed", WeatherIconType.SUN, 10, 18),
             DailyForecast("Thu", WeatherIconType.PARTLY_DAY, 9, 16),

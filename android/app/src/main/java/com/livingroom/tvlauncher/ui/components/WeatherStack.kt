@@ -10,9 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -32,7 +30,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -45,7 +42,6 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -56,8 +52,6 @@ import com.livingroom.tvlauncher.data.SnowStatusDot
 import com.livingroom.tvlauncher.data.WeatherIconType
 import com.livingroom.tvlauncher.data.WeatherParser
 import com.livingroom.tvlauncher.ui.theme.TvPalette
-import kotlin.math.max
-import kotlin.math.min
 
 @Composable
 fun WeatherStack(
@@ -183,14 +177,6 @@ fun WeatherStack(
                 }
             }
 
-            Text(
-                text = sf.outlook,
-                modifier = Modifier.padding(top = 6.dp),
-                fontSize = 7.25.sp,
-                lineHeight = 10.sp,
-                color = Color(0xCCFFFFFF)
-            )
-
             HorizontalDivider(
                 modifier = Modifier.padding(top = 8.dp, bottom = 7.dp),
                 color = Color(0x1CFFFFFF)
@@ -228,97 +214,9 @@ fun WeatherStack(
                     }
                 }
             }
-
-            HorizontalDivider(
-                modifier = Modifier.padding(top = 7.dp, bottom = 7.dp),
-                color = Color(0x1CFFFFFF)
-            )
-
-            val weekMin = sf.weekly.minOfOrNull { it.lowC } ?: 5
-            val weekMax = sf.weekly.maxOfOrNull { it.highC } ?: 20
-            val span = max(weekMax - weekMin, 1).toFloat()
-
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                sf.weekly.forEach { day ->
-                    val leftFrac = ((day.lowC - weekMin) / span).coerceIn(0f, 0.9f)
-                    val widthFrac = max((day.highC - day.lowC) / span, 0.14f)
-                    val endPad = max(0f, 1f - min(1f, leftFrac + widthFrac))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Text(
-                            text = day.day,
-                            modifier = Modifier.width(30.dp),
-                            fontSize = 7.5.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = TvPalette.TextPrimary,
-                            maxLines = 1,
-                            softWrap = false
-                        )
-                        Box(modifier = Modifier.width(13.dp), contentAlignment = Alignment.Center) {
-                            WeatherVectorIcon(icon = day.icon, size = 10.5.dp)
-                        }
-                        Text(
-                            text = "${day.lowC}°",
-                            modifier = Modifier.width(20.dp),
-                            textAlign = TextAlign.End,
-                            maxLines = 1,
-                            softWrap = false,
-                            style = TextStyle(
-                                fontSize = 7.5.sp,
-                                fontWeight = FontWeight.Medium,
-                                fontFeatureSettings = "tnum",
-                                color = TvPalette.TextMuted
-                            )
-                        )
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(2.5.dp)
-                                .clip(CircleShape)
-                                .background(Color(0x21FFFFFF))
-                        ) {
-                            Row(modifier = Modifier.fillMaxWidth().fillMaxHeight()) {
-                                if (leftFrac > 0.001f) {
-                                    Box(modifier = Modifier.weight(leftFrac))
-                                }
-                                Box(
-                                    modifier = Modifier
-                                        .weight(min(widthFrac, 1f - leftFrac))
-                                        .fillMaxHeight()
-                                        .clip(CircleShape)
-                                        .background(
-                                            Brush.horizontalGradient(
-                                                listOf(Color(0xFF60A5FA), Color(0xFFFBBF24), Color(0xFFF59E0B))
-                                            )
-                                        )
-                                )
-                                if (endPad > 0.001f) {
-                                    Box(modifier = Modifier.weight(endPad))
-                                }
-                            }
-                        }
-                        Text(
-                            text = "${day.highC}°",
-                            modifier = Modifier.width(20.dp),
-                            textAlign = TextAlign.End,
-                            maxLines = 1,
-                            softWrap = false,
-                            style = TextStyle(
-                                fontSize = 7.5.sp,
-                                fontWeight = FontWeight.Medium,
-                                fontFeatureSettings = "tnum",
-                                color = TvPalette.TextPrimary
-                            )
-                        )
-                    }
-                }
-            }
         }
 
-        // Palisades Tahoe Compact Snow Card (Click / Center opens Snow Detail Modal)
+        // Palisades Tahoe Compact Snow Card (Click / Center opens Snow + Live Webcam Modal)
         var focused by remember { mutableStateOf(false) }
         val palShape = RoundedCornerShape(12.dp)
         Column(
@@ -384,7 +282,7 @@ fun WeatherStack(
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Box(
                         modifier = Modifier
@@ -399,7 +297,7 @@ fun WeatherStack(
                             )
                     )
                     Text(
-                        text = palisades.statusLabel,
+                        text = "${palisades.statusLabel} · ${palisades.summitTempC}°",
                         fontSize = 7.sp,
                         fontWeight = FontWeight.Medium,
                         color = Color(0xDBFFFFFF),
@@ -416,33 +314,29 @@ fun WeatherStack(
 
             HorizontalDivider(color = Color(0x1AFFFFFF))
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                SnowMetricCell("24h", WeatherParser.formatInches(palisades.snow24In))
-                SnowMetricCell("48h", WeatherParser.formatInches(palisades.snow48In))
-                SnowMetricCell("7-Day", WeatherParser.formatInches(palisades.snow7dIn))
-                SnowMetricCell("Summit", "${palisades.summitTempC}°")
+            Row(modifier = Modifier.fillMaxWidth()) {
+                SnowMetricCell("24h", WeatherParser.formatInches(palisades.snow24In), modifier = Modifier.weight(1f))
+                SnowMetricCell("48h", WeatherParser.formatInches(palisades.snow48In), modifier = Modifier.weight(1f))
+                SnowMetricCell("7-Day", WeatherParser.formatInches(palisades.snow7dIn), modifier = Modifier.weight(1f))
             }
 
-            HorizontalDivider(color = Color(0x16FFFFFF))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                SnowMetricCell("Base", palisades.snowpack.base, valueSize = 9.75.sp)
-                SnowMetricCell("Mid-Mountain", palisades.snowpack.midMountain, valueSize = 9.75.sp)
-                SnowMetricCell("Summit", palisades.snowpack.summit, valueSize = 9.75.sp)
+            Row(modifier = Modifier.fillMaxWidth()) {
+                SnowMetricCell("Base", palisades.snowpack.base, valueSize = 9.75.sp, modifier = Modifier.weight(1f))
+                SnowMetricCell("Mid", palisades.snowpack.midMountain, valueSize = 9.75.sp, modifier = Modifier.weight(1f))
+                SnowMetricCell("Summit", palisades.snowpack.summit, valueSize = 9.75.sp, modifier = Modifier.weight(1f))
             }
         }
     }
 }
 
 @Composable
-private fun SnowMetricCell(label: String, value: String, valueSize: TextUnit = 11.sp) {
-    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+private fun SnowMetricCell(
+    label: String,
+    value: String,
+    valueSize: TextUnit = 10.5.sp,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(1.dp)) {
         Text(
             text = label,
             fontSize = 6.25.sp,

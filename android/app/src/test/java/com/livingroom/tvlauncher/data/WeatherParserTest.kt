@@ -51,7 +51,8 @@ class WeatherParserTest {
         assertEquals(9, state.lowC)
         assertEquals(6, state.hourly.size)
         assertEquals("Now", state.hourly.first().label)
-        assertEquals(6, state.weekly.size)
+        assertEquals(7, state.weekly.size)
+        assertEquals("Today", state.weekly.first().day)
     }
 
     @Test
@@ -191,6 +192,34 @@ class WeatherParserTest {
         assertEquals("4:51 PM", state.sunsetLabel)
         assertEquals(6, state.hourly.size)
         assertEquals(8, state.extendedHourly.size)
-        assertEquals(75, state.weekly[1].precipProb)
+        assertEquals("Today", state.weekly[0].day)
+        assertEquals(75, state.weekly[2].precipProb)
+    }
+
+    @Test
+    fun parsesOzolioInitAndOpenResponses() {
+        val initSample = """
+            {
+              "session": {"id": "SID_NCNJ0010F334"},
+              "outputs": [{"id": "1", "media": "LIVE"}]
+            }
+        """.trimIndent()
+        val parsedInit = PalisadesWebcamRepository.parseInitResponse(initSample)
+        assertEquals("SID_NCNJ0010F334" to "1", parsedInit)
+
+        val openSample = """
+            {
+              "output": {
+                "id": "1",
+                "state": "Active",
+                "source": "https://usw01-smr03-relay.ozolio.com:443/hls-live/playlist.m3u8"
+              }
+            }
+        """.trimIndent()
+        val streamUrl = PalisadesWebcamRepository.parseOpenStreamUrl(openSample)
+        assertEquals(
+            "https://usw01-smr03-relay.ozolio.com:443/hls-live/playlist.m3u8",
+            streamUrl
+        )
     }
 }

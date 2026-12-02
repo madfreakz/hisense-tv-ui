@@ -10,8 +10,10 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
@@ -99,6 +101,10 @@ fun SpotifyNowPlayingCard(
         if (nowPlaying != null) {
             val playFocusSound = rememberFocusClickSound()
             var headerFocused by remember { mutableStateOf(false) }
+            var prevFocused by remember { mutableStateOf(false) }
+            var playPauseFocused by remember { mutableStateOf(false) }
+            var nextFocused by remember { mutableStateOf(false) }
+            val cardFocused = headerFocused || prevFocused || playPauseFocused || nextFocused
             val headerShape = RoundedCornerShape(10.dp)
 
             Column(
@@ -108,7 +114,7 @@ fun SpotifyNowPlayingCard(
                     .background(Brush.linearGradient(listOf(nowPlaying.ambientStart, nowPlaying.ambientEnd)))
                     .border(
                         1.dp,
-                        if (headerFocused) Color(0x99FFFFFF) else nowPlaying.accentBorder,
+                        if (cardFocused) Color(0xCCFFFFFF) else nowPlaying.accentBorder,
                         RoundedCornerShape(16.dp)
                     )
                     .padding(horizontal = 11.dp, vertical = 9.dp),
@@ -274,91 +280,102 @@ fun SpotifyNowPlayingCard(
                     }
                 }
 
-                // Bottom Circular Transport Controls (Previous / Play-Pause / Next)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-                    verticalAlignment = Alignment.CenterVertically
+                // Bottom Circular Transport Controls (Expand-on-Focus: Previous / Play-Pause / Next)
+                AnimatedVisibility(
+                    visible = cardFocused,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
                 ) {
-                    TransportButton(
-                        kind = TransportKind.PREVIOUS,
-                        buttonSize = 26.dp,
-                        focusRequester = prevFocusRequester,
-                        onClick = onPrevious,
-                        onKeyNav = { key ->
-                            when (key) {
-                                Key.DirectionUp -> {
-                                    runCatching { headerFocusRequester.requestFocus() }
-                                    true
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 1.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        TransportButton(
+                            kind = TransportKind.PREVIOUS,
+                            buttonSize = 26.dp,
+                            focusRequester = prevFocusRequester,
+                            onFocusChange = { prevFocused = it },
+                            onClick = onPrevious,
+                            onKeyNav = { key ->
+                                when (key) {
+                                    Key.DirectionUp -> {
+                                        runCatching { headerFocusRequester.requestFocus() }
+                                        true
+                                    }
+                                    Key.DirectionRight -> {
+                                        runCatching { playPauseFocusRequester.requestFocus() }
+                                        true
+                                    }
+                                    Key.DirectionDown -> {
+                                        onMoveDown(0)
+                                        true
+                                    }
+                                    else -> false
                                 }
-                                Key.DirectionRight -> {
-                                    runCatching { playPauseFocusRequester.requestFocus() }
-                                    true
-                                }
-                                Key.DirectionDown -> {
-                                    onMoveDown(0)
-                                    true
-                                }
-                                else -> false
                             }
-                        }
-                    )
+                        )
 
-                    TransportButton(
-                        kind = if (nowPlaying.isPlaying) TransportKind.PAUSE else TransportKind.PLAY,
-                        buttonSize = 30.dp,
-                        focusRequester = playPauseFocusRequester,
-                        onClick = onTogglePlayPause,
-                        onKeyNav = { key ->
-                            when (key) {
-                                Key.DirectionUp -> {
-                                    runCatching { headerFocusRequester.requestFocus() }
-                                    true
+                        TransportButton(
+                            kind = if (nowPlaying.isPlaying) TransportKind.PAUSE else TransportKind.PLAY,
+                            buttonSize = 30.dp,
+                            focusRequester = playPauseFocusRequester,
+                            onFocusChange = { playPauseFocused = it },
+                            onClick = onTogglePlayPause,
+                            onKeyNav = { key ->
+                                when (key) {
+                                    Key.DirectionUp -> {
+                                        runCatching { headerFocusRequester.requestFocus() }
+                                        true
+                                    }
+                                    Key.DirectionLeft -> {
+                                        runCatching { prevFocusRequester.requestFocus() }
+                                        true
+                                    }
+                                    Key.DirectionRight -> {
+                                        runCatching { nextFocusRequester.requestFocus() }
+                                        true
+                                    }
+                                    Key.DirectionDown -> {
+                                        onMoveDown(1)
+                                        true
+                                    }
+                                    else -> false
                                 }
-                                Key.DirectionLeft -> {
-                                    runCatching { prevFocusRequester.requestFocus() }
-                                    true
-                                }
-                                Key.DirectionRight -> {
-                                    runCatching { nextFocusRequester.requestFocus() }
-                                    true
-                                }
-                                Key.DirectionDown -> {
-                                    onMoveDown(1)
-                                    true
-                                }
-                                else -> false
                             }
-                        }
-                    )
+                        )
 
-                    TransportButton(
-                        kind = TransportKind.NEXT,
-                        buttonSize = 26.dp,
-                        focusRequester = nextFocusRequester,
-                        onClick = onNext,
-                        onKeyNav = { key ->
-                            when (key) {
-                                Key.DirectionUp -> {
-                                    runCatching { headerFocusRequester.requestFocus() }
-                                    true
+                        TransportButton(
+                            kind = TransportKind.NEXT,
+                            buttonSize = 26.dp,
+                            focusRequester = nextFocusRequester,
+                            onFocusChange = { nextFocused = it },
+                            onClick = onNext,
+                            onKeyNav = { key ->
+                                when (key) {
+                                    Key.DirectionUp -> {
+                                        runCatching { headerFocusRequester.requestFocus() }
+                                        true
+                                    }
+                                    Key.DirectionLeft -> {
+                                        runCatching { playPauseFocusRequester.requestFocus() }
+                                        true
+                                    }
+                                    Key.DirectionRight -> {
+                                        onMoveRight()
+                                        true
+                                    }
+                                    Key.DirectionDown -> {
+                                        onMoveDown(2)
+                                        true
+                                    }
+                                    else -> false
                                 }
-                                Key.DirectionLeft -> {
-                                    runCatching { playPauseFocusRequester.requestFocus() }
-                                    true
-                                }
-                                Key.DirectionRight -> {
-                                    onMoveRight()
-                                    true
-                                }
-                                Key.DirectionDown -> {
-                                    onMoveDown(2)
-                                    true
-                                }
-                                else -> false
                             }
-                        }
-                    )
+                        )
+                    }
                 }
             }
         }
@@ -377,6 +394,7 @@ private fun TransportButton(
     kind: TransportKind,
     buttonSize: Dp,
     focusRequester: FocusRequester,
+    onFocusChange: (Boolean) -> Unit,
     onClick: () -> Unit,
     onKeyNav: (Key) -> Boolean
 ) {
@@ -407,6 +425,7 @@ private fun TransportButton(
             .onFocusChanged {
                 if (it.isFocused && !focused) playFocusSound()
                 focused = it.isFocused
+                onFocusChange(it.isFocused)
             }
             .onPreviewKeyEvent { event ->
                 if (event.type == KeyEventType.KeyDown) onKeyNav(event.key) else false
