@@ -3,7 +3,14 @@
 A minimal, zero-clutter native **Kotlin + Jetpack Compose for TV** (`androidx.tv:tv-material`) home launcher designed for a 75" **Hisense 75U6N** Mini-LED Google TV (`2 GB RAM`, MediaTek `MT9603`), scaled cleanly across 55" through 85" 16:9 displays.
 
 ![Hisense 75U6N Living-Room TV Launcher Preview](docs/screenshots/launcher-preview.jpg)
-*Living-room TV layout with Auto Sunset Luminance, live Celsius San Francisco Weather + Palisades Tahoe snow & webcams, Live Activity Spotify controls, and the 6-app Mid Band.*
+*Living-room TV layout with Auto Sunset Luminance, live Celsius San Francisco Weather + Palisades Tahoe snow & webcams, slim resting Spotify Live Activity pill, and the 6-app Mid Band.*
+
+### Interactive Widget Views
+
+| Spotify Live Activity (Expanded on D-Pad Focus) | Palisades Tahoe Snow Report + Live 1080p Webcam |
+| :---: | :---: |
+| ![Spotify Live Activity Expanded](docs/screenshots/spotify-live-activity.jpg) | ![Palisades Snow Report and Live 1080p Webcam Modal](docs/screenshots/palisades-webcam-modal.jpg) |
+| *Pressing Up reveals circular Previous / Play-Pause / Next controls (`Open Spotify ›` on header click).* | *38% Snow Report (`Base / Mid / Summit`, `Lifts / Trails`, 5-day snow) + 62% live 1080p HLS webcam carousel.* |
 
 ---
 
@@ -100,7 +107,7 @@ Default Home replacement uses a **non-destructive `AccessibilityService` redirec
 ```text
 assets/backdrops/        # 26 master 1920x1080 JPEG backdrops (sf/ and ski/)
 docs/design-spec.md      # Hardware targets, UI grid, and system architecture
-docs/screenshots/        # README sample screenshot
+docs/screenshots/        # README screenshots (home, Spotify Live Activity, Palisades webcams)
 mockup/index.html        # Interactive 16:9 Chrome prototype with scale switcher
 mockup/gallery.html      # 26-image contact sheet of all active backdrops
 scripts/sync-backdrops.sh
