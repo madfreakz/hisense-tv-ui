@@ -1,10 +1,14 @@
 package com.livingroom.tvlauncher.ui.components
 
+import androidx.activity.compose.BackHandler
 import androidx.annotation.OptIn
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +47,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
@@ -84,6 +90,8 @@ fun PalisadesSnowModal(
     var streamNonce by remember { mutableIntStateOf(0) }
     var posterNonce by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var videoReady by remember { mutableStateOf(false) }
+    var fullscreenWebcam by remember { mutableStateOf(false) }
+    var fullscreenHudVisible by remember { mutableStateOf(true) }
 
     val exoPlayer = remember {
         ExoPlayer.Builder(context).build().apply {
@@ -111,6 +119,12 @@ fun PalisadesSnowModal(
 
     LaunchedEffect(Unit) {
         runCatching { dialogFocus.requestFocus() }
+    }
+
+    BackHandler(enabled = fullscreenWebcam) {
+        playFocusSound()
+        fullscreenWebcam = false
+        fullscreenHudVisible = true
     }
 
     val activeCam = webcams[activeCamIdx]
@@ -159,8 +173,12 @@ fun PalisadesSnowModal(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0x8805070B))
-            .clickable(onClick = onDismiss)
+            .background(if (fullscreenWebcam) Color.Black else Color(0x8805070B))
+            .pointerInput(Unit) {
+                detectTapGestures {
+                    if (!fullscreenWebcam) onDismiss()
+                }
+            }
             .focusRequester(dialogFocus)
             .onPreviewKeyEvent { event ->
                 if (event.type == KeyEventType.KeyDown) {
@@ -177,8 +195,24 @@ fun PalisadesSnowModal(
                             posterNonce = System.currentTimeMillis()
                             true
                         }
-                        Key.Back, Key.Escape, Key.DirectionCenter, Key.Enter -> {
-                            onDismiss()
+                        Key.DirectionCenter, Key.Enter -> {
+                            playFocusSound()
+                            if (fullscreenWebcam) {
+                                fullscreenHudVisible = !fullscreenHudVisible
+                            } else {
+                                fullscreenWebcam = true
+                                fullscreenHudVisible = true
+                            }
+                            true
+                        }
+                        Key.Back, Key.Escape -> {
+                            if (fullscreenWebcam) {
+                                playFocusSound()
+                                fullscreenWebcam = false
+                                fullscreenHudVisible = true
+                            } else {
+                                onDismiss()
+                            }
                             true
                         }
                         else -> false
@@ -190,348 +224,431 @@ fun PalisadesSnowModal(
             .focusable(),
         contentAlignment = Alignment.Center
     ) {
-        Column(
-            modifier = Modifier
+        val modalModifier = if (fullscreenWebcam) {
+            Modifier
+                .fillMaxSize()
+                .background(Color.Black)
+        } else {
+            Modifier
                 .width(790.dp)
                 .clip(RoundedCornerShape(16.dp))
                 .background(Color(0xE6111620))
                 .border(1.dp, Color(0x29FFFFFF), RoundedCornerShape(16.dp))
-                .clickable(enabled = false) {}
-                .padding(horizontal = 20.dp, vertical = 18.dp),
+                .pointerInput(Unit) { detectTapGestures {} }
+                .padding(horizontal = 20.dp, vertical = 18.dp)
+        }
+
+        Column(
+            modifier = modalModifier,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(18.dp),
+                modifier = if (fullscreenWebcam) Modifier.fillMaxSize() else Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(if (fullscreenWebcam) 0.dp else 18.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Left Column (38%): Decluttered 3-Band Snow Report
-                Column(
-                    modifier = Modifier.weight(0.38f),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "Palisades Tahoe",
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                letterSpacing = (-0.2).sp,
-                                color = Color(0xF5FFFFFF),
-                                maxLines = 1,
-                                softWrap = false
-                            )
-                            Box(
-                                modifier = Modifier
-                                    .clip(CircleShape)
-                                    .background(Color(0x2938BDF8))
-                                    .border(1.dp, Color(0x4D7DD3FC), CircleShape)
-                                    .padding(horizontal = 7.dp, vertical = 2.5.dp)
-                            ) {
-                                Text(
-                                    text = "${WeatherParser.formatInches(total5Day)} 5-Day",
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    style = TextStyle(
-                                        fontSize = 7.25.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        fontFeatureSettings = "tnum",
-                                        color = Color(0xFFBAE6FD)
-                                    )
-                                )
-                            }
-                        }
-                        val statusSummary = listOfNotNull(
-                            pack.surfaceConditions?.replace("Conditions", "", ignoreCase = true)?.trim()?.takeIf { it.isNotEmpty() },
-                            "${palisades.summitTempC}°C Summit",
-                            pack.summitWindMph?.let { "Wind $it mph" }
-                        ).joinToString(" · ")
-                        Text(
-                            text = statusSummary,
-                            fontSize = 7.5.sp,
-                            color = Color(0xB8FFFFFF),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-
-                    // Symmetrical 2x3 Key Stats
+                if (!fullscreenWebcam) {
+                    // Left Column (38%): Decluttered 3-Band Snow Report
                     Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(11.dp))
-                            .background(Color(0x14FFFFFF))
-                            .border(1.dp, Color(0x1AFFFFFF), RoundedCornerShape(11.dp))
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                        modifier = Modifier.weight(0.38f),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Row(modifier = Modifier.fillMaxWidth()) {
-                            PalisadesStatCell("Base", pack.base, modifier = Modifier.weight(1f))
-                            PalisadesStatCell("Mid", pack.midMountain, modifier = Modifier.weight(1f))
-                            PalisadesStatCell("Summit", pack.summit, modifier = Modifier.weight(1f))
-                        }
-                        Row(modifier = Modifier.fillMaxWidth()) {
-                            val liftsStr = if (pack.openLifts != null && pack.totalLifts != null) {
-                                "${pack.openLifts} / ${pack.totalLifts}"
-                            } else {
-                                "--"
-                            }
-                            val trailsStr = if (pack.openTrails != null && pack.totalTrails != null) {
-                                "${pack.openTrails} / ${pack.totalTrails}"
-                            } else {
-                                "--"
-                            }
-                            PalisadesStatCell("Lifts", liftsStr, modifier = Modifier.weight(1f))
-                            PalisadesStatCell("Trails", trailsStr, modifier = Modifier.weight(1f))
-                            PalisadesStatCell("24h Snow", WeatherParser.formatInches(palisades.snow24In), modifier = Modifier.weight(1f))
-                        }
-                    }
-
-                    // 5-Day Snowfall Bars
-                    Column(verticalArrangement = Arrangement.spacedBy(7.5.dp)) {
-                        palisades.fiveDay.forEach { day ->
-                            val frac = if (day.inches > 0.0) {
-                                ((day.inches / maxDay).toFloat()).coerceIn(0.08f, 1f)
-                            } else {
-                                0f
-                            }
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(15.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = day.day,
-                                    modifier = Modifier.width(34.dp),
-                                    fontSize = 8.5.sp,
-                                    fontWeight = FontWeight.Medium,
+                                    text = "Palisades Tahoe",
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    letterSpacing = (-0.2).sp,
                                     color = Color(0xF5FFFFFF),
                                     maxLines = 1,
                                     softWrap = false
                                 )
-                                WeatherVectorIcon(
-                                    icon = if (day.inches > 0.0) WeatherIconType.SNOW else WeatherIconType.SUN,
-                                    size = 10.5.dp
-                                )
                                 Box(
                                     modifier = Modifier
-                                        .weight(1f)
-                                        .height(4.5.dp)
                                         .clip(CircleShape)
-                                        .background(Color(0x1AFFFFFF))
+                                        .background(Color(0x2938BDF8))
+                                        .border(1.dp, Color(0x4D7DD3FC), CircleShape)
+                                        .padding(horizontal = 7.dp, vertical = 2.5.dp)
                                 ) {
-                                    if (frac > 0f) {
-                                        Box(
-                                            modifier = Modifier
-                                                .fillMaxWidth(frac)
-                                                .fillMaxHeight()
-                                                .clip(CircleShape)
-                                                .background(
-                                                    Brush.horizontalGradient(
-                                                        listOf(Color(0xFF38BDF8), Color(0xFFBAE6FD))
-                                                    )
-                                                )
+                                    Text(
+                                        text = "${WeatherParser.formatInches(total5Day)} 5-Day",
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        style = TextStyle(
+                                            fontSize = 7.25.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            fontFeatureSettings = "tnum",
+                                            color = Color(0xFFBAE6FD)
                                         )
-                                    }
-                                }
-                                Text(
-                                    text = WeatherParser.formatInches(day.inches),
-                                    modifier = Modifier.width(28.dp),
-                                    textAlign = TextAlign.End,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    style = TextStyle(
-                                        fontSize = 8.75.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        fontFeatureSettings = "tnum",
-                                        color = Color(0xF5FFFFFF)
                                     )
-                                )
+                                }
+                            }
+                            val statusSummary = listOfNotNull(
+                                pack.surfaceConditions?.replace("Conditions", "", ignoreCase = true)?.trim()?.takeIf { it.isNotEmpty() },
+                                "${palisades.summitTempC}°C Summit",
+                                pack.summitWindMph?.let { "Wind $it mph" }
+                            ).joinToString(" · ")
+                            Text(
+                                text = statusSummary,
+                                fontSize = 7.5.sp,
+                                color = Color(0xB8FFFFFF),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+
+                        // Symmetrical 2x3 Key Stats
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(11.dp))
+                                .background(Color(0x14FFFFFF))
+                                .border(1.dp, Color(0x1AFFFFFF), RoundedCornerShape(11.dp))
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Row(modifier = Modifier.fillMaxWidth()) {
+                                PalisadesStatCell("Base", pack.base, modifier = Modifier.weight(1f))
+                                PalisadesStatCell("Mid", pack.midMountain, modifier = Modifier.weight(1f))
+                                PalisadesStatCell("Summit", pack.summit, modifier = Modifier.weight(1f))
+                            }
+                            Row(modifier = Modifier.fillMaxWidth()) {
+                                val liftsStr = if (pack.openLifts != null && pack.totalLifts != null) {
+                                    "${pack.openLifts} / ${pack.totalLifts}"
+                                } else {
+                                    "--"
+                                }
+                                val trailsStr = if (pack.openTrails != null && pack.totalTrails != null) {
+                                    "${pack.openTrails} / ${pack.totalTrails}"
+                                } else {
+                                    "--"
+                                }
+                                PalisadesStatCell("Lifts", liftsStr, modifier = Modifier.weight(1f))
+                                PalisadesStatCell("Trails", trailsStr, modifier = Modifier.weight(1f))
+                                PalisadesStatCell("24h Snow", WeatherParser.formatInches(palisades.snow24In), modifier = Modifier.weight(1f))
+                            }
+                        }
+
+                        // 5-Day Snowfall Bars
+                        Column(verticalArrangement = Arrangement.spacedBy(7.5.dp)) {
+                            palisades.fiveDay.forEach { day ->
+                                val frac = if (day.inches > 0.0) {
+                                    ((day.inches / maxDay).toFloat()).coerceIn(0.08f, 1f)
+                                } else {
+                                    0f
+                                }
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(15.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Text(
+                                        text = day.day,
+                                        modifier = Modifier.width(34.dp),
+                                        fontSize = 8.5.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        color = Color(0xF5FFFFFF),
+                                        maxLines = 1,
+                                        softWrap = false
+                                    )
+                                    WeatherVectorIcon(
+                                        icon = if (day.inches > 0.0) WeatherIconType.SNOW else WeatherIconType.SUN,
+                                        size = 10.5.dp
+                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(4.5.dp)
+                                            .clip(CircleShape)
+                                            .background(Color(0x1AFFFFFF))
+                                    ) {
+                                        if (frac > 0f) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxWidth(frac)
+                                                    .fillMaxHeight()
+                                                    .clip(CircleShape)
+                                                    .background(
+                                                        Brush.horizontalGradient(
+                                                            listOf(Color(0xFF38BDF8), Color(0xFFBAE6FD))
+                                                        )
+                                                    )
+                                            )
+                                        }
+                                    }
+                                    Text(
+                                        text = WeatherParser.formatInches(day.inches),
+                                        modifier = Modifier.width(28.dp),
+                                        textAlign = TextAlign.End,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        style = TextStyle(
+                                            fontSize = 8.75.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            fontFeatureSettings = "tnum",
+                                            color = Color(0xF5FFFFFF)
+                                        )
+                                    )
+                                }
                             }
                         }
                     }
                 }
 
-                // Right Column (62%): 1-at-a-Time Live 1080p HLS Webcam Carousel
-                Column(
-                    modifier = Modifier.weight(0.62f),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    val camShape = RoundedCornerShape(12.dp)
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .aspectRatio(16f / 9f)
-                            .clip(camShape)
-                            .background(Color(0xFF0C111B))
-                            .border(1.dp, Color(0xB8FFFFFF), camShape)
+                // Right Column (62% in split, 100% in fullscreen): keeps live ExoPlayer / PlayerView mounted seamlessly
+                key("webcamColumn") {
+                    Column(
+                        modifier = if (fullscreenWebcam) {
+                            Modifier.fillMaxSize()
+                        } else {
+                            Modifier.weight(0.62f)
+                        },
+                        verticalArrangement = Arrangement.spacedBy(if (fullscreenWebcam) 0.dp else 8.dp)
                     ) {
-                        // Instant 1080p snapshot layer (also serves as fallback)
-                        AsyncImage(
-                            model = ImageRequest.Builder(context)
-                                .data(PalisadesWebcamRepository.posterUrl(activeCam.oid, posterNonce))
-                                .crossfade(true)
-                                .build(),
-                            contentDescription = activeCam.name,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize()
-                        )
-
-                        // Native Media3 1080p HLS video stream layer
-                        AndroidView(
-                            factory = { ctx ->
-                                PlayerView(ctx).apply {
-                                    useController = false
-                                    resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM
-                                    setShutterBackgroundColor(android.graphics.Color.TRANSPARENT)
-                                    player = exoPlayer
-                                }
-                            },
-                            modifier = Modifier
+                        val camShape = RoundedCornerShape(12.dp)
+                        val stageModifier = if (fullscreenWebcam) {
+                            Modifier
                                 .fillMaxSize()
-                                .alpha(if (videoReady) 1f else 0f)
-                        )
+                                .background(Color.Black)
+                        } else {
+                            Modifier
+                                .fillMaxWidth()
+                                .aspectRatio(16f / 9f)
+                                .clip(camShape)
+                                .background(Color(0xFF0C111B))
+                                .border(1.dp, Color(0xB8FFFFFF), camShape)
+                        }
 
-                        // Legibility scrims
                         Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(46.dp)
-                                .align(Alignment.TopCenter)
-                                .background(
-                                    Brush.verticalGradient(
-                                        listOf(Color(0xA606090E), Color.Transparent)
-                                    )
-                                )
-                        )
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(58.dp)
-                                .align(Alignment.BottomCenter)
-                                .background(
-                                    Brush.verticalGradient(
-                                        listOf(Color.Transparent, Color(0xCC06090E))
-                                    )
-                                )
-                        )
-
-                        // Top Badges: LIVE pill + camera index
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .align(Alignment.TopCenter)
-                                .padding(10.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                            modifier = stageModifier.pointerInput(Unit) {
+                                detectTapGestures {
+                                    playFocusSound()
+                                    if (fullscreenWebcam) {
+                                        fullscreenHudVisible = !fullscreenHudVisible
+                                    } else {
+                                        fullscreenWebcam = true
+                                        fullscreenHudVisible = true
+                                    }
+                                }
+                            }
                         ) {
-                            Row(
+                            // Instant 1080p snapshot layer (also serves as fallback)
+                            AsyncImage(
+                                model = ImageRequest.Builder(context)
+                                    .data(PalisadesWebcamRepository.posterUrl(activeCam.oid, posterNonce))
+                                    .crossfade(true)
+                                    .build(),
+                                contentDescription = activeCam.name,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
+
+                            // Native Media3 1080p HLS video stream layer
+                            AndroidView(
+                                factory = { ctx ->
+                                    PlayerView(ctx).apply {
+                                        useController = false
+                                        resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                                        setShutterBackgroundColor(android.graphics.Color.TRANSPARENT)
+                                        player = exoPlayer
+                                    }
+                                },
                                 modifier = Modifier
-                                    .clip(CircleShape)
-                                    .background(Color(0xB30A0E16))
-                                    .border(1.dp, Color(0x2EFFFFFF), CircleShape)
-                                    .padding(horizontal = 8.dp, vertical = 3.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                    .fillMaxSize()
+                                    .alpha(if (videoReady) 1f else 0f)
+                            )
+
+                            androidx.compose.animation.AnimatedVisibility(
+                                visible = !fullscreenWebcam || fullscreenHudVisible,
+                                enter = fadeIn(),
+                                exit = fadeOut(),
+                                modifier = Modifier.fillMaxSize()
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(5.dp)
-                                        .clip(CircleShape)
-                                        .background(if (videoReady) Color(0xFFEF4444) else Color(0xFF38BDF8))
-                                )
+                                val edgePadH = if (fullscreenWebcam) 22.dp else 12.dp
+                                val edgePadV = if (fullscreenWebcam) 18.dp else 10.dp
+                                Box(modifier = Modifier.fillMaxSize()) {
+                                    // Legibility scrims
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(if (fullscreenWebcam) 64.dp else 46.dp)
+                                            .align(Alignment.TopCenter)
+                                            .background(
+                                                Brush.verticalGradient(
+                                                    listOf(Color(0xA606090E), Color.Transparent)
+                                                )
+                                            )
+                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(if (fullscreenWebcam) 78.dp else 58.dp)
+                                            .align(Alignment.BottomCenter)
+                                            .background(
+                                                Brush.verticalGradient(
+                                                    listOf(Color.Transparent, Color(0xCC06090E))
+                                                )
+                                            )
+                                    )
+
+                                    // Top Badges: LIVE pill + camera index
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .align(Alignment.TopCenter)
+                                            .padding(horizontal = edgePadH, vertical = edgePadV),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Row(
+                                            modifier = Modifier
+                                                .clip(CircleShape)
+                                                .background(Color(0xB30A0E16))
+                                                .border(1.dp, Color(0x2EFFFFFF), CircleShape)
+                                                .padding(horizontal = 8.dp, vertical = 3.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(5.dp)
+                                                    .clip(CircleShape)
+                                                    .background(if (videoReady) Color(0xFFEF4444) else Color(0xFF38BDF8))
+                                            )
+                                            Text(
+                                                text = if (videoReady) "LIVE 1080P" else "LIVE CAM",
+                                                fontSize = 6.75.sp,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = Color(0xF5FFFFFF),
+                                                maxLines = 1,
+                                                softWrap = false
+                                            )
+                                        }
+
+                                        Box(
+                                            modifier = Modifier
+                                                .clip(CircleShape)
+                                                .background(Color(0xB30A0E16))
+                                                .border(1.dp, Color(0x2EFFFFFF), CircleShape)
+                                                .padding(horizontal = 8.dp, vertical = 3.dp)
+                                        ) {
+                                            Text(
+                                                text = "${activeCamIdx + 1} / ${webcams.size}",
+                                                maxLines = 1,
+                                                softWrap = false,
+                                                style = TextStyle(
+                                                    fontSize = 6.75.sp,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    fontFeatureSettings = "tnum",
+                                                    color = Color(0xDBFFFFFF)
+                                                )
+                                            )
+                                        }
+                                    }
+
+                                    // Bottom Caption (+ fullscreen dots/hint in bottom-right corner)
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .align(Alignment.BottomCenter)
+                                            .padding(horizontal = edgePadH, vertical = edgePadV),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.Bottom
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.weight(1f),
+                                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                                        ) {
+                                            Text(
+                                                text = activeCam.name,
+                                                fontSize = if (fullscreenWebcam) 13.sp else 11.sp,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = Color(0xF5FFFFFF),
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                            Text(
+                                                text = activeCam.meta,
+                                                fontSize = if (fullscreenWebcam) 8.5.sp else 7.5.sp,
+                                                color = Color(0xCCFFFFFF),
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
+
+                                        if (fullscreenWebcam) {
+                                            Column(
+                                                horizontalAlignment = Alignment.End,
+                                                verticalArrangement = Arrangement.spacedBy(5.dp)
+                                            ) {
+                                                Row(
+                                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                                    verticalAlignment = Alignment.CenterVertically
+                                                ) {
+                                                    webcams.forEachIndexed { idx, _ ->
+                                                        val active = idx == activeCamIdx
+                                                        Box(
+                                                            modifier = Modifier
+                                                                .width(if (active) 16.dp else 5.dp)
+                                                                .height(5.dp)
+                                                                .clip(CircleShape)
+                                                                .background(if (active) Color.White else Color(0x47FFFFFF))
+                                                        )
+                                                    }
+                                                }
+                                                Text(
+                                                    text = "Left / Right switch · OK HUD · Back split",
+                                                    fontSize = 7.sp,
+                                                    color = Color(0xB8FFFFFF),
+                                                    maxLines = 1,
+                                                    softWrap = false
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        if (!fullscreenWebcam) {
+                            // Carousel Dot Indicator + Remote Hint
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    webcams.forEachIndexed { idx, _ ->
+                                        val active = idx == activeCamIdx
+                                        Box(
+                                            modifier = Modifier
+                                                .width(if (active) 16.dp else 5.dp)
+                                                .height(5.dp)
+                                                .clip(CircleShape)
+                                                .background(if (active) Color.White else Color(0x47FFFFFF))
+                                        )
+                                    }
+                                }
+
                                 Text(
-                                    text = if (videoReady) "LIVE 1080P" else "LIVE CAM",
+                                    text = "OK Fullscreen · Left / Right switches webcam · Back closes",
                                     fontSize = 6.75.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = Color(0xF5FFFFFF),
+                                    color = Color(0x88FFFFFF),
                                     maxLines = 1,
                                     softWrap = false
                                 )
                             }
-
-                            Box(
-                                modifier = Modifier
-                                    .clip(CircleShape)
-                                    .background(Color(0xB30A0E16))
-                                    .border(1.dp, Color(0x2EFFFFFF), CircleShape)
-                                    .padding(horizontal = 8.dp, vertical = 3.dp)
-                            ) {
-                                Text(
-                                    text = "${activeCamIdx + 1} / ${webcams.size}",
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    style = TextStyle(
-                                        fontSize = 6.75.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        fontFeatureSettings = "tnum",
-                                        color = Color(0xDBFFFFFF)
-                                    )
-                                )
-                            }
                         }
-
-                        // Bottom Caption
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .align(Alignment.BottomStart)
-                                .padding(horizontal = 12.dp, vertical = 10.dp),
-                            verticalArrangement = Arrangement.spacedBy(2.dp)
-                        ) {
-                            Text(
-                                text = activeCam.name,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = Color(0xF5FFFFFF),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                text = activeCam.meta,
-                                fontSize = 7.5.sp,
-                                color = Color(0xCCFFFFFF),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-
-                    // Carousel Dot Indicator + Remote Hint
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(5.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            webcams.forEachIndexed { idx, _ ->
-                                val active = idx == activeCamIdx
-                                Box(
-                                    modifier = Modifier
-                                        .width(if (active) 16.dp else 5.dp)
-                                        .height(5.dp)
-                                        .clip(CircleShape)
-                                        .background(if (active) Color.White else Color(0x47FFFFFF))
-                                )
-                            }
-                        }
-
-                        Text(
-                            text = "Left / Right switches webcam · Back or Select closes",
-                            fontSize = 6.75.sp,
-                            color = Color(0x88FFFFFF),
-                            maxLines = 1,
-                            softWrap = false
-                        )
                     }
                 }
             }

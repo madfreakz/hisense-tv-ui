@@ -22,7 +22,7 @@ A minimal, zero-clutter native **Kotlin + Jetpack Compose for TV** (`androidx.tv
 - **San Francisco Weather Card + Full 7-Day Popup (Celsius):** The home card stays streamlined with current Celsius temperature, `H / L`, and a 6-hour strip. Selecting it opens a full weekly modal showing **UV Index**, **Feels Like**, **Humidity**, **Wind**, **Sunrise / Sunset**, an 8-hour breakdown with rain probability, and all **7 days** (`Today` + next 6 days).
 - **Palisades Tahoe Snow Card + Split 38% / 62% Live 1080p Webcam Modal:** The home card pairs status + Summit `°C` in the header with a balanced **2x3 grid** (`24h / 48h / 7-Day` snowfall above live `Base / Mid / Summit` snowpack). Selecting it opens a wide split popup:
   - **Left (38%):** Live **Base / Mid / Summit** snowpack, **Lifts Open**, **Trails Open**, **24h Snow**, surface conditions, Summit wind, and 5-day snowfall bars from the official Palisades Tahoe mountain report and Open-Meteo.
-  - **Right (62%):** A 1-at-a-time **live 1080p HLS webcam carousel** across all 7 official Palisades & Alpine cameras (**Palisades Base Area**, **High Camp**, **Top of Siberia Express**, **Far East Top**, **Alpine Lodge Base Area**, **Alpine Race**, **Alpine Chalet**) streamed natively via AndroidX Media3 (`ExoPlayer` HLS) with instant 1080p snapshot fallback and automatic 5-minute session renewal. Use **Left / Right** on the remote to cycle cameras.
+  - **Right (62%):** A 1-at-a-time **live 1080p HLS webcam carousel** across all 7 official Palisades & Alpine cameras (**Palisades Base Area**, **High Camp**, **Top of Siberia Express**, **Far East Top**, **Alpine Lodge Base Area**, **Alpine Race**, **Alpine Chalet**) streamed natively via AndroidX Media3 (`ExoPlayer` HLS) with instant 1080p snapshot fallback and automatic 5-minute session renewal. Use **Left / Right** to switch cameras, press **Select / OK** to blast the live webcam to **fullscreen** (where **Select / OK** toggles the subtle corner HUD), and press **Back** to return to the split report.
 - **iPhone Live Activity Style Spotify Widget:** Powered by Android `MediaSessionManager` and `NotificationListenerService` with zero Spotify OAuth tokens required. Shows album art, track/artist, ambient `Palette` tint, live animated waveform, and progress bar while unfocused; smoothly expands circular **Previous / Play-Pause / Next** controls when focused (and opens Spotify when clicking the header). Remains visible for 3 minutes when paused before auto-hiding.
 - **Automatic Seasonal Preloaded Backdrops (26 Assets, 30s Continuous Loop):** Offline WebP photography with endless Fisher-Yates shuffle (zero back-to-back repeats across cycles, zero manual TV backdrop switcher):
   - **Winter (`Nov 1` to `Apr 30`):** Rotates all **26** scenes (16 Ski + 10 San Francisco) continuously every **30 seconds**.
@@ -41,8 +41,8 @@ A minimal, zero-clutter native **Kotlin + Jetpack Compose for TV** (`androidx.tv
 | **Left / Right** | Navigate app tiles, Spotify controls, or cycle live Palisades webcams inside the Snow modal |
 | **Up** | Move from tiles into Spotify / Palisades -> SF Weather -> open top Utility Drawer |
 | **Down** | Open hidden **Continue Watching** shelf from the app row, or return down from widgets/drawer |
-| **Select / Center** | Launch app tile, toggle Spotify play/pause/skip, open Spotify (header), or open SF / Palisades detail popups |
-| **Back** | Close active popup, drawer, or shelf (never exits root Home screen); exits running apps back to Living Room TV |
+| **Select / Center** | Launch app tile, toggle Spotify controls / header, open SF / Palisades popups, or expand webcam fullscreen / toggle corner HUD |
+| **Back** | Step back from fullscreen webcam -> split modal -> Home (never exits root Home); exits running apps back to Living Room TV |
 
 ---
 
